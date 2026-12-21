@@ -26,9 +26,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Antony-X/unroll"
-Documentation = "https://github.com/Antony-X/unroll/blob/main/docs/SDK.md"
-"HTTP API" = "https://github.com/Antony-X/unroll/blob/main/docs/API.md"
+Homepage = "https://github.com/unroll-cc/unroll"
+Documentation = "https://github.com/unroll-cc/unroll/blob/main/docs/SDK.md"
+"HTTP API" = "https://github.com/unroll-cc/unroll/blob/main/docs/API.md"
 
 [project.scripts]
 unroll = "unroll.cli:main"
