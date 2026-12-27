@@ -4,8 +4,8 @@
    - paper  #F2F2EE  the brand's light colour; every section is printed on it until the close;
    - blue   #3348FF  the brand blue: the printing ink of the engravings, and the mark of a person (a pick, a tap, an action);
    - deep   #0B1879  the brand blue taken down to an ultramarine ink (oklch 29% 0.16 267): the plates and the footer;
-   - sheet  #F6EFE1  the model's own canvas colour (its p5 sketch sets background "#f6efe1"); only the proof sheet uses it,
-                     so the paintings never sit as cream squares on a different white.
+   - sheet  #F6EFE1  the canvas colour of the pictures; only the proof sheet uses it,
+                     so they never sit as cream squares on a different white.
    No black grounds and no flat electric-blue bands: the blue appears as a field only where an engraving is printed on it. */
 :root {
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;

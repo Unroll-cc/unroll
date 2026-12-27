@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unroll docs, Python SDK and HTTP API for live human feedback</title>
+<meta name="description" content="How to send pairs from your RLHF training loop with the Unroll Python SDK or HTTP API and stream human preferences back while the step runs.">
+<link rel="canonical" href="https://unroll.cc/docs/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Unroll">
+<meta property="og:title" content="Unroll docs, Python SDK and HTTP API for live human feedback">
+<meta property="og:description" content="How to send pairs from your RLHF training loop with the Unroll Python SDK or HTTP API and stream human preferences back while the step runs.">
+<meta property="og:url" content="https://unroll.cc/docs/">
+<meta property="og:image" content="https://unroll.cc/assets/share-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Unroll logo and the line A reward function made of people, above an engraving of a crowd looking at paintings">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F2F2EE">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/inquiry.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body class="docs-page">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top" data-top>
+  <div class="frame top__row">
+    <a class="logo" href="/" aria-label="Unroll, home">
+      <svg viewBox="-8.2 -35.2 234 83.5" aria-hidden="true"><path d="M0 0V25A15 15 0 0 0 30 25M30 0V40M53.5 40V0M53.5 15A15 15 0 0 1 83.5 15V40M107 0V40M107 13A13 13 0 0 1 124.5 .8M173.9 18.7A20 20 0 1 1 155.3 .1M195.5 -27V40M217.5 -27V40"/><circle cx="168.14" cy="5.86" r="6.04"/></svg>
+    </a>
+    <nav class="top__nav" aria-label="Page">
+      <a class="top__link" href="/#how">How it works</a>
+      <a class="top__link" href="/#quality">Quality</a>
+      <a class="top__link" href="/#uses">Use cases</a>
+      <a class="top__link" href="/#publishers">Publishers</a>
+      <a class="top__link" href="/docs/" aria-current="page">Docs</a>
+      <a class="top__cta" href="mailto:hello@unroll.cc" data-open-inq="ai_lab"><span class="top__cta-long">Request API key</span><span class="top__cta-short">API key</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="docs-band" aria-label="Documentation">
+    <div class="frame docs-shell">
+      <aside class="docs-aside" aria-label="Documentation sections">
+        <p class="docs-aside__title">On this page</p>
+        <ul class="docs-nav">
+          <li><a href="#quickstart" class="is-cur">Quickstart</a></li>
+          <li><a href="#modalities">Pairs &amp; modalities</a></li>
+          <li><a href="#streaming">Streaming &amp; results</a></li>
+          <li><a href="#fingerprinting">Fingerprinting &amp; routing</a></li>
+          <li><a href="#quality">Quality control</a></li>
+          <li><a href="#api">HTTP API (v1)</a></li>
+          <li><a href="#errors">Errors &amp; limits</a></li>
+        </ul>
+        <div class="docs-aside__box">
+          <p>Running post-training or model evals? Get API credentials and game-native task design directly from our team.</p>
+          <button class="docs-aside__btn" type="button" data-open-inq="ai_lab">Request API key</button>
+        </div>
+      </aside>
+
+      <article class="docs-main">
+        <header class="docs-hero">
+          <p class="docs-hero__kicker">SDK &amp; HTTP API Reference</p>
+          <h1>Stream live human preferences into training.</h1>
+          <p class="lead">Send candidate pairs from Python or HTTP, route them to mobile game players in place of video ads, and receive preferences with exact confidence intervals, reliability scores, and taste metadata while your training step runs.</p>
+          <dl class="docs-meta">
+            <div class="docs-meta__item">
+              <dt>Base URL</dt>
+              <dd><code>https://api.unroll.cc</code></dd>
+            </div>
+            <div class="docs-meta__item">
+              <dt>Authentication</dt>
+              <dd><code>Authorization: Bearer &lt;key&gt;</code></dd>
+            </div>
+            <div class="docs-meta__item">
+              <dt>Python SDK</dt>
+              <dd>Python 3.10+, standard library only</dd>
+            </div>
+          </dl>
+          <div class="docs-hero__acts">
+            <a class="btn btn--try" href="mailto:hello@unroll.cc" data-open-inq="ai_lab"><span class="btn__label"><b>Request API key</b><small>hello@unroll.cc</small></span><i class="btn__tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></i></a>
+            <a class="link" href="/">Back to overview</a>
+          </div>
+        </header>
+
+        <section class="doc-sec" id="quickstart">
+          <h2>Quickstart</h2>
+          <p>The Python SDK runs on Python 3.10 or newer using only the Python standard library. Export your API key and call <code>unroll.judge</code> inside your training or evaluation loop.</p>
+
+          <div class="codeblock">
+            <div class="codeblock__bar">
+              <span class="codeblock__label">shell</span>
+              <button class="codeblock__copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code><span class="tok-k">export</span> UNROLL_API_KEY=<span class="tok-s">"unr_live_..."</span>
+<span class="tok-k">export</span> UNROLL_BASE_URL=<span class="tok-s">"https://api.unroll.cc"</span></code></pre>
+          </div>
+
+          <div class="codeblock" data-tabs>
+            <div class="codeblock__bar codeblock__bar--tabs">
+              <div class="codeblock__tablist" role="tablist" aria-label="Quickstart code examples">
+                <button class="codeblock__tab is-active" type="button" role="tab" id="tab-rlhf" aria-selected="true" aria-controls="panel-rlhf" tabindex="0">Online RLHF loop</button>
+                <button class="codeblock__tab" type="button" role="tab" id="tab-stream" aria-selected="false" aria-controls="panel-stream" tabindex="-1">Streaming picks</button>
+                <button class="codeblock__tab" type="button" role="tab" id="tab-batch" aria-selected="false" aria-controls="panel-batch" tabindex="-1">Batch evaluation</button>
+              </div>
+              <button class="codeblock__copy" type="button" data-copy>Copy</button>
+            </div>
+
+            <div class="codeblock__panel" role="tabpanel" id="panel-rlhf" aria-labelledby="tab-rlhf">
+              <pre><code><span class="tok-k">from</span> pathlib <span class="tok-k">import</span> Path
+<span class="tok-k">import</span> unroll
+
+<span class="tok-c"># Sample paired 3D renders from the current policy at step 120</span>
+pairs = [
+    (Path(<span class="tok-s">"step120/chair_a.webp"</span>), Path(<span class="tok-s">"step120/chair_b.webp"</span>)),
+    (Path(<span class="tok-s">"step120/lamp_a.webp"</span>),  Path(<span class="tok-s">"step120/lamp_b.webp"</span>)),
+]
+
+job = <span class="tok-f">unroll.judge</span>(
+    pairs,
+    ask=<span class="tok-s">"Which 3D render has cleaner lighting and geometry?"</span>,
+    ids=[<span class="tok-s">"chair_01"</span>, <span class="tok-s">"lamp_02"</span>],
+    votes_per_pair=<span class="tok-n">7</span>,
+    metadata={<span class="tok-s">"step"</span>: <span class="tok-n">120</span>, <span class="tok-s">"run"</span>: <span class="tok-s">"mesh_dpo_v3"</span>},
+)
+
+<span class="tok-k">try</span>:
+    results = <span class="tok-f">job.wait</span>(timeout=<span class="tok-n">300</span>)
+<span class="tok-k">except</span> unroll.WaitTimeout <span class="tok-k">as</span> exc:
+    results = exc.results  <span class="tok-c"># keep partial scores on step timeout</span>
+
+<span class="tok-c"># Feed high-confidence preferences into your pairwise update</span>
+updates = [
+    (pair.id, pair.winner, pair.confidence)
+    <span class="tok-k">for</span> pair <span class="tok-k">in</span> results
+    <span class="tok-k">if</span> pair.winner <span class="tok-k">and</span> pair.confidence &gt;= <span class="tok-n">0.85</span>
+]</code></pre>
+            </div>
+
+            <div class="codeblock__panel" role="tabpanel" id="panel-stream" aria-labelledby="tab-stream" hidden>
+              <pre><code><span class="tok-k">from</span> pathlib <span class="tok-k">import</span> Path
+<span class="tok-k">import</span> unroll
+
+pairs = [
+    (Path(<span class="tok-s">"clips/tts_a.wav"</span>), Path(<span class="tok-s">"clips/tts_b.wav"</span>)),
+    (Path(<span class="tok-s">"clips/tts_c.wav"</span>), Path(<span class="tok-s">"clips/tts_d.wav"</span>)),
+]
+
+job = <span class="tok-f">unroll.judge</span>(
+    pairs,
+    ask=<span class="tok-s">"Which voice sounds more natural?"</span>,
+    ids=[<span class="tok-s">"voice_01"</span>, <span class="tok-s">"voice_02"</span>],
+    votes_per_pair=<span class="tok-n">9</span>,
+)
+
+<span class="tok-c"># Consume every pick live; save last_seq to resume cleanly</span>
+last_seq = <span class="tok-n">0</span>
+<span class="tok-k">for</span> vote <span class="tok-k">in</span> <span class="tok-f">job.stream</span>(after=last_seq, timeout=<span class="tok-n">300</span>):
+    last_seq = vote.seq
+    <span class="tok-f">print</span>(vote.seq, vote.pair_id, vote.choice, vote.ms, vote.first)
+
+res = <span class="tok-f">job.results</span>()[<span class="tok-s">"voice_01"</span>]
+<span class="tok-f">print</span>(res.winner, res.share_a, res.interval_a, res.p_a_better)</code></pre>
+            </div>
+
+            <div class="codeblock__panel" role="tabpanel" id="panel-batch" aria-labelledby="tab-batch" hidden>
+              <pre><code><span class="tok-k">import</span> os
+<span class="tok-k">from</span> pathlib <span class="tok-k">import</span> Path
+<span class="tok-k">import</span> unroll
+
+client = <span class="tok-f">unroll.Client</span>(
+    base_url=<span class="tok-s">"https://api.unroll.cc"</span>,
+    api_key=os.environ[<span class="tok-s">"UNROLL_API_KEY"</span>],
+    timeout=<span class="tok-n">30</span>,
+    retries=<span class="tok-n">3</span>,
+    backoff=<span class="tok-n">0.5</span>,
+)
+
+pairs = [
+    {
+        <span class="tok-s">"id"</span>: <span class="tok-s">"ui_checkout"</span>,
+        <span class="tok-s">"a"</span>: Path(<span class="tok-s">"eval/ckpt_a_checkout.png"</span>),
+        <span class="tok-s">"b"</span>: Path(<span class="tok-s">"eval/ckpt_b_checkout.png"</span>),
+        <span class="tok-s">"metadata"</span>: {<span class="tok-s">"suite"</span>: <span class="tok-s">"ui_layout"</span>},
+    },
+    {
+        <span class="tok-s">"id"</span>: <span class="tok-s">"support_refund"</span>,
+        <span class="tok-s">"a"</span>: <span class="tok-s">"Your refund is on the way (2 business days)."</span>,
+        <span class="tok-s">"b"</span>: <span class="tok-s">"Request 4471 processed. Do not reply."</span>,
+    },
+]
+
+job = <span class="tok-f">client.judge</span>(
+    pairs,
+    ask=<span class="tok-s">"Which output is clearer?"</span>,
+    votes_per_pair=<span class="tok-n">9</span>,
+    ttl_hours=<span class="tok-n">72</span>,
+)
+results = <span class="tok-f">job.wait</span>(timeout=<span class="tok-n">600</span>)
+
+<span class="tok-k">for</span> pair <span class="tok-k">in</span> results:
+    lo, hi = pair.interval_a
+    <span class="tok-f">print</span>(<span class="tok-s">f"</span>{pair.id}<span class="tok-s">: </span>{pair.winner}<span class="tok-s"> ({pair.share_a:.2f}, CI [{lo:.2f}, {hi:.2f}])"</span>)
+
+<span class="tok-f">job.delete</span>()</code></pre>
+            </div>
+          </div>
+
+          <p>Use <code>unroll.configure(base_url=..., api_key=..., timeout=30, retries=3)</code> to set defaults for module-level helpers (<code>unroll.judge</code>, <code>unroll.get_job</code>, <code>unroll.list_jobs</code>). Repeatable writes send an <code>Idempotency-Key</code> and automatically retry transient network failures and <code>429</code>/<code>502</code>/<code>503</code>/<code>504</code> responses with exponential backoff (<code>backoff * 2**attempt</code> plus jitter, honoring <code>Retry-After</code> up to 30 s). If a media upload fails partway through <code>judge()</code>, the SDK deletes the incomplete job before raising.</p>
+        </section>
+
+        <section class="doc-sec" id="modalities">
+          <h2>Pairs &amp; supported modalities</h2>
+          <div class="doc-sig">unroll.judge(pairs, ask="Which is better?", *, votes_per_pair=3, ids=None, metadata=None, ttl_hours=None)</div>
+          <p>Each entry in <code>pairs</code> can be a 2-tuple <code>(a, b)</code>, a 2-element list, or a dictionary <code>{"id": "p1", "a": ..., "b": ..., "metadata": {...}}</code>. Pass <code>ask</code> (up to 300 characters), <code>votes_per_pair</code> (1 to 100, default 3), optional <code>ids</code> (1 to 64 chars from <code>A-Za-z0-9_.:-</code>, defaulting to <code>p1</code>, <code>p2</code>, ...), job <code>metadata</code> (up to 8 KB JSON), and <code>ttl_hours</code> (1 to 168 hours, default 7 days).</p>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Modality</th>
+                  <th>How to pass it</th>
+                  <th>Formats &amp; limits</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Text</strong></td>
+                  <td><code>"Reply text"</code> or <code>unroll.Text(s)</code></td>
+                  <td>Up to 5,000 characters per item. Plain strings are always sent as text; a one-line string matching an existing local media path raises <code>ValueError</code> so file paths are not sent literally.</td>
+                </tr>
+                <tr>
+                  <td><strong>Image</strong></td>
+                  <td><code>Path("render.webp")</code>, <code>bytes</code>, <code>https://</code> URL, or <code>unroll.Image(x)</code></td>
+                  <td>PNG, JPEG, WebP, GIF. Up to 5 MB per file. SVG and HTML are rejected; the file's first bytes must match <code>Content-Type</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Audio</strong></td>
+                  <td><code>Path("voice.wav")</code>, <code>bytes</code>, <code>https://</code> URL, or <code>unroll.Audio(x)</code></td>
+                  <td>MP3, WAV, Ogg, FLAC, M4A (<code>audio/mp4</code>), WebM. Up to 5 MB per clip.</td>
+                </tr>
+                <tr>
+                  <td><strong>Video</strong></td>
+                  <td><code>Path("shot.mp4")</code>, <code>bytes</code>, <code>https://</code> URL, or <code>unroll.Video(x)</code></td>
+                  <td>MP4, WebM. Up to 5 MB per clip.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>A single job holds up to 2,000 pairs (chunked at 500 pairs per request) and 50 MB of uploaded files. Identical files uploaded within the same job are deduplicated by SHA-256 hash. Remote media links must use <code>https://</code> (up to 2,048 characters).</p>
+        </section>
+
+        <section class="doc-sec" id="streaming">
+          <h2>Streaming &amp; statistical results</h2>
+          <p><code>unroll.judge</code> returns a <code>Job</code> handle immediately so your training pipeline can consume picks one by one as players answer or wait for aggregated pair statistics.</p>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>job.stream(after=0, *, timeout=None, until_complete=True)</code></td>
+                  <td>Long-poll iterator yielding each <code>Vote</code> (<code>seq</code>, <code>pair_id</code>, <code>choice</code>, <code>rater</code>, <code>ms</code>, <code>first</code>, <code>at</code>) in arrival order until completion or timeout.</td>
+                </tr>
+                <tr>
+                  <td><code>job.wait(min_votes=None, timeout=None)</code></td>
+                  <td>Blocks until every pair reaches <code>min_votes</code> (default <code>votes_per_pair</code>) and returns <code>JobResults</code>. Raises <code>WaitTimeout</code> carrying partial <code>.results</code> on timeout.</td>
+                </tr>
+                <tr>
+                  <td><code>job.results()</code></td>
+                  <td>Returns <code>JobResults</code> (iterable, indexable via <code>results["p1"]</code>, with <code>.winners</code> mapping) containing one <code>PairResult</code> per pair.</td>
+                </tr>
+                <tr>
+                  <td><code>job.votes(after=0, wait=0, limit=500)</code></td>
+                  <td>Fetches one page as <code>(votes, next_after, state)</code>. Pass <code>wait</code> up to 25 s to hold the connection until a new pick arrives.</td>
+                </tr>
+                <tr>
+                  <td><code>job.status()</code></td>
+                  <td>Returns <code>JobStatus</code> with <code>state</code> (<code>"open"</code> or <code>"complete"</code>), <code>pairs</code>, <code>pairs_complete</code>, <code>votes</code>, and <code>skips</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>job.add_pairs(pairs, ids=None)</code></td>
+                  <td>Appends rollout pairs to an open job (automatically batched at 500 per request).</td>
+                </tr>
+                <tr>
+                  <td><code>job.delete()</code></td>
+                  <td>Deletes the job, its uploaded files, and stored picks immediately; open SSE streams receive a <code>gone</code> event.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Pair statistics</h3>
+          <p>For each pair with <code>a</code> votes for A and <code>b</code> votes for B ("Can't decide" answers increment <code>skips</code> and are excluded from <code>votes</code>), Unroll computes exact uncertainty metrics:</p>
+
+          <dl class="doc-formulas">
+            <div class="doc-formulas__row">
+              <dt>share_a &amp; winner</dt>
+              <dd><code>share_a = a / (a + b)</code> (<code>null</code> before the first vote). <code>winner</code> is <code>"a"</code>, <code>"b"</code>, or <code>null</code> on a tie.</dd>
+            </div>
+            <div class="doc-formulas__row">
+              <dt>interval_a</dt>
+              <dd>Two-sided 95% Wilson score interval (<code>z = 1.959964</code>) for the true share of players preferring A.</dd>
+            </div>
+            <div class="doc-formulas__row">
+              <dt>p_a_better</dt>
+              <dd>Posterior <code>P(share_a &gt; 0.5 | a, b)</code> under a uniform <code>Beta(1, 1)</code> prior: exact <code>Beta(a + 1, b + 1)</code> tail mass above 0.5, equal to <code>P(Binomial(a + b + 1, 0.5) &lt;= a)</code> in log space (e.g., 3 to 0 gives <code>0.9375</code>; 5 to 0 gives <code>0.984375</code>).</dd>
+            </div>
+            <div class="doc-formulas__row">
+              <dt>confidence</dt>
+              <dd><code>max(p_a_better, 1 - p_a_better)</code>, equal to <code>0.5</code> on a tie.</dd>
+            </div>
+          </dl>
+
+          <h3>Result response structure</h3>
+          <p><code>GET /v1/jobs/{id}/results</code> returns per-pair statistics alongside routing metadata (<code>taste_group</code>, <code>reliability_score</code>, and median player decision <code>latency_ms</code> on routed slices):</p>
+
+          <div class="codeblock">
+            <div class="codeblock__bar">
+              <span class="codeblock__label">json (GET /v1/jobs/j_9k4m2pxv8q7rnw3a/results)</span>
+              <button class="codeblock__copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>{
+  <span class="tok-k">"job_id"</span>: <span class="tok-s">"j_9k4m2pxv8q7rnw3a"</span>,
+  <span class="tok-k">"ask"</span>: <span class="tok-s">"Which 3D chair render has cleaner lighting?"</span>,
+  <span class="tok-k">"status"</span>: <span class="tok-s">"complete"</span>,
+  <span class="tok-k">"votes_per_pair"</span>: <span class="tok-n">9</span>,
+  <span class="tok-k">"votes"</span>: <span class="tok-n">9</span>,
+  <span class="tok-k">"skips"</span>: <span class="tok-n">0</span>,
+  <span class="tok-k">"last_seq"</span>: <span class="tok-n">9</span>,
+  <span class="tok-k">"pairs"</span>: [
+    {
+      <span class="tok-k">"id"</span>: <span class="tok-s">"chair_step_120"</span>,
+      <span class="tok-k">"votes_a"</span>: <span class="tok-n">8</span>,
+      <span class="tok-k">"votes_b"</span>: <span class="tok-n">1</span>,
+      <span class="tok-k">"votes"</span>: <span class="tok-n">9</span>,
+      <span class="tok-k">"skips"</span>: <span class="tok-n">0</span>,
+      <span class="tok-k">"winner"</span>: <span class="tok-s">"a"</span>,
+      <span class="tok-k">"share_a"</span>: <span class="tok-n">0.8889</span>,
+      <span class="tok-k">"interval_a"</span>: [<span class="tok-n">0.565</span>, <span class="tok-n">0.9801</span>],
+      <span class="tok-k">"p_a_better"</span>: <span class="tok-n">0.9893</span>,
+      <span class="tok-k">"confidence"</span>: <span class="tok-n">0.9893</span>,
+      <span class="tok-k">"taste_group"</span>: <span class="tok-s">"photoreal_lighting"</span>,
+      <span class="tok-k">"reliability_score"</span>: <span class="tok-n">0.96</span>,
+      <span class="tok-k">"latency_ms"</span>: <span class="tok-n">1380</span>,
+      <span class="tok-k">"complete"</span>: <span class="tok-n">true</span>,
+      <span class="tok-k">"metadata"</span>: {<span class="tok-k">"step"</span>: <span class="tok-n">120</span>}
+    }
+  ]
+}</code></pre>
+          </div>
+
+          <div class="doc-callout">
+            <strong>Position-bias protection:</strong> Unroll randomizes option order (<code>["a", "b"]</code> or <code>["b", "a"]</code>) on every presentation and logs whichever item appeared first in <code>first</code> on every vote event so your reward pipeline can audit position bias directly.
+          </div>
+        </section>
+
+        <section class="doc-sec" id="fingerprinting">
+          <h2>Player fingerprinting &amp; audience routing</h2>
+          <p>Basic ad-task routing stops at broad demographics like country or age. Unroll builds a behavioral embedding for each player over time from four signals:</p>
+
+          <div class="doc-signals">
+            <div class="doc-signal">
+              <span class="doc-signal__num">Signal 1</span>
+              <h3>How they pick</h3>
+              <p>Choice patterns across previous tasks identify specific visual and audio strengths, such as spotting broken 3D geometry, judging human or animal anatomy accurately, or consistently preferring clean UI hierarchy.</p>
+            </div>
+            <div class="doc-signal">
+              <span class="doc-signal__num">Signal 2</span>
+              <h3>Hidden check reliability</h3>
+              <p>Measured accuracy on invisible check pairs with known ground-truth answers, backing strict paid reliability thresholds before a pick enters your batch.</p>
+            </div>
+            <div class="doc-signal">
+              <span class="doc-signal__num">Signal 3</span>
+              <h3>Agreement with others</h3>
+              <p>Measures how often a player aligns with the broader population versus a consistent niche cohort, separating mainstream consensus judges from distinct taste groups.</p>
+            </div>
+            <div class="doc-signal">
+              <span class="doc-signal__num">Signal 4</span>
+              <h3>Ad network demographic &amp; interest signals</h3>
+              <p>Demographic and interest context supplied by mobile ad networks and data partners, combined with behavioral embeddings for audience targeting.</p>
+            </div>
+          </div>
+
+          <h3>Audience routing slices &amp; taste splitting</h3>
+          <p>Standard RLHF assumes a single consensus population and averages away genuine disagreements across users (Siththaranjan et al., ICLR 2024). Because Unroll returns <code>taste_group</code> and <code>reliability_score</code> alongside each comparison, post-training teams can route tasks to proven specialist slices or split conflicting taste distributions into separate reward targets instead of collapsing them into noise.</p>
+
+          <div class="codeblock">
+            <div class="codeblock__bar">
+              <span class="codeblock__label">python (audience routing)</span>
+              <button class="codeblock__copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code><span class="tok-c"># Configure custom slices, reliability floors, and taste splitting with our team</span>
+job = <span class="tok-f">unroll.judge</span>(
+    pairs,
+    ask=<span class="tok-s">"Which 3D chair lighting looks cleaner?"</span>,
+    votes_per_pair=<span class="tok-n">10</span>,
+    metadata={
+        <span class="tok-s">"slice"</span>: <span class="tok-s">"3d_geometry_specialists"</span>,
+        <span class="tok-s">"min_reliability"</span>: <span class="tok-n">0.94</span>,
+        <span class="tok-s">"split_by_taste"</span>: <span class="tok-k">True</span>,
+    },
+)</code></pre>
+          </div>
+        </section>
+
+        <section class="doc-sec" id="quality">
+          <h2>Quality control</h2>
+          <ul class="doc-list">
+            <li><strong>Hidden check pairs:</strong> Pairs with known clear answers are mixed invisibly into player sessions. Failing a hidden check discards every pick from that session before it reaches your training run.</li>
+            <li><strong>Game-native task design:</strong> We work directly with each AI team to reshape complex evaluation rubrics into ~1 second visual or audio choices that fit naturally inside mobile games, sharply reducing careless tapping.</li>
+            <li><strong>Per-pair deduplication &amp; 60 s pair leasing:</strong> Each player answers a given pair at most once (<code>409 already_voted</code>), pairs are leased for 60 seconds while shown so concurrent players spread across unfinished items, and per-device rate limits keep any single player from dominating a batch.</li>
+            <li><strong>Position randomization &amp; decision timing:</strong> Option order is randomized on every presentation and returned in <code>first</code> alongside look-time <code>ms</code> so speed-tapping and side bias stay auditable.</li>
+            <li><strong>General-audience inventory only:</strong> Tasks run strictly inside general-audience games, excluding children.</li>
+          </ul>
+        </section>
+
+        <section class="doc-sec" id="api">
+          <h2>HTTP API (v1)</h2>
+          <p>Use the REST and Server-Sent Events (SSE) API from any language against <code>https://api.unroll.cc</code>. Lab calls authenticate with <code>Authorization: Bearer &lt;UNROLL_API_KEY&gt;</code>; jobs are isolated to the key that created them. JSON requests require <code>Content-Type: application/json</code> and <code>Content-Length</code>, reject unknown fields, and use UTC ISO 8601 timestamps.</p>
+          <p>Pass an <code>Idempotency-Key</code> header (1 to 128 characters) on <code>POST /v1/jobs</code> and <code>POST /v1/jobs/{id}/votes</code> so retried requests return <code>200</code> with the original response instead of creating duplicates. Reusing an idempotency key with a different body returns <code>422 idempotency_key_reused</code>.</p>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Endpoint</th>
+                  <th>Auth</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="doc-table__nowrap"><span class="method-badge">GET</span><code>/v1/health</code></td>
+                  <td>None</td>
+                  <td>Service status, API version, and active payload and rate limits.</td>
+                </tr>
+                <tr>
+                  <td class="doc-table__nowrap"><span class="method-badge method-badge--post">POST</span><code>/v1/jobs</code></td>
+                  <td>Bearer</td>
+                  <td>Create a job with <code>ask</code>, up to 500 initial <code>pairs</code>, <code>votes_per_pair</code>, <code>metadata</code>, and <code>ttl_hours</code>. Supports <code>Idempotency-Key</code>.</td>
+                </tr>
+                <tr>
+                  <td class="doc-table__nowrap"><span class="method-badge">GET</span><code>/v1/jobs</code></td>
+                  <td>Bearer</td>
+                  <td>List live jobs newest first (<code>limit</code> 1 to 100, cursor pagination via <code>next_cursor</code>).</td>
+                </tr>
+                <tr>
+                  <td class="doc-table__nowrap"><span class="method-badge">GET</span><code>/v1/jobs/{id}</code></td>
+                  <td>Bearer</td>
+                  <td>Job status and vote/skip counts. Pass <code>?include=pairs</code> to return stored pairs and media URLs.</td>
+                </tr>
+                <tr>
+                  <td class="doc-table__nowrap"><span class="method-badge method-badge--post">POST</span><code>/v1/jobs/{id}/media</code></td>
+                  <td>Bearer</td>
+                  <td>Upload raw binary image, audio, or video bytes with matching <code>Content-Type</code>. Returns a SHA-256 deduplicated <code>media_id</code>.</td>
+                </tr>
+                <tr>
+                  <td class="doc-table__nowrap"><span class="method-badge method-badge--post">POST</span><code>/v1/jobs/{id}/pairs</code></td>
+                  <td>Bearer</td>
+                  <td>Append up to 500 pairs to an open job. Re-sending an existing pair ID with identical content counts as <code>unchanged</code>.</td>
+                </tr>
+                <tr>
+                  <td class="doc-table__nowrap"><span class="method-badge">GET</span><code>/v1/jobs/{id}/votes</code></td>
+                  <td>Bearer</td>
+                  <td>Long-poll (<code>after</code>, <code>limit</code> up to 1,000, <code>wait</code> up to 25 s) for newly recorded votes.</td>
+                </tr>
+                <tr>
+                  <td class="doc-table__nowrap"><span class="method-badge">GET</span><code>/v1/jobs/{id}/stream</code></td>
+                  <td>Bearer</td>
+                  <td>Server-Sent Events (SSE) stream of <code>vote</code> events (resumable via <code>Last-Event-ID</code> or <code>?after=</code>), 15 s keepalive comments, and terminal <code>complete</code> or <code>gone</code> events.</td>
+                </tr>
+                <tr>
+                  <td class="doc-table__nowrap"><span class="method-badge">GET</span><code>/v1/jobs/{id}/results</code></td>
+                  <td>Bearer</td>
+                  <td>Aggregated per-pair counts, <code>winner</code>, <code>share_a</code>, Wilson 95% <code>interval_a</code>, <code>p_a_better</code>, and <code>confidence</code>.</td>
+                </tr>
+                <tr>
+                  <td class="doc-table__nowrap"><span class="method-badge method-badge--del">DELETE</span><code>/v1/jobs/{id}</code></td>
+                  <td>Bearer</td>
+                  <td>Delete a job, its uploaded files, and its stored votes immediately.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Create a job, upload media, and stream SSE events</h3>
+          <div class="codeblock">
+            <div class="codeblock__bar">
+              <span class="codeblock__label">curl (create job and upload pair media)</span>
+              <button class="codeblock__copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code><span class="tok-c"># 1. Create a job with initial text pairs</span>
+<span class="tok-k">curl</span> -s -X POST https://api.unroll.cc/v1/jobs \
+  -H <span class="tok-s">"Authorization: Bearer $UNROLL_API_KEY"</span> \
+  -H <span class="tok-s">"Content-Type: application/json"</span> \
+  -H <span class="tok-s">"Idempotency-Key: step-120-batch-1"</span> \
+  -d <span class="tok-s">'{
+    "ask": "Which support reply is clearer?",
+    "votes_per_pair": 7,
+    "metadata": {"step": 120},
+    "pairs": [{
+      "id": "refund_01",
+      "a": {"type": "text", "text": "Your refund is on the way and arrives within 2 business days."},
+      "b": {"type": "text", "text": "Request 4471 processed. Do not reply."}
+    }]
+  }'</span>
+
+<span class="tok-c"># 2. Upload binary media (PNG, JPEG, WebP, WAV, MP3, MP4, WebM)</span>
+<span class="tok-k">curl</span> -s -X POST https://api.unroll.cc/v1/jobs/$JOB_ID/media \
+  -H <span class="tok-s">"Authorization: Bearer $UNROLL_API_KEY"</span> \
+  -H <span class="tok-s">"Content-Type: image/webp"</span> \
+  --data-binary @rollouts/step120_ui_a.webp
+
+<span class="tok-c"># 3. Stream live picks over SSE (pass Last-Event-ID to resume)</span>
+<span class="tok-k">curl</span> -sN https://api.unroll.cc/v1/jobs/$JOB_ID/stream \
+  -H <span class="tok-s">"Authorization: Bearer $UNROLL_API_KEY"</span></code></pre>
+          </div>
+
+          <div class="codeblock">
+            <div class="codeblock__bar">
+              <span class="codeblock__label">text/event-stream (GET /v1/jobs/{id}/stream)</span>
+              <button class="codeblock__copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code><span class="tok-c">retry: 3000</span>
+
+<span class="tok-k">id:</span> <span class="tok-n">1</span>
+<span class="tok-k">event:</span> vote
+<span class="tok-k">data:</span> {<span class="tok-s">"seq"</span>:<span class="tok-n">1</span>,<span class="tok-s">"pair_id"</span>:<span class="tok-s">"refund_01"</span>,<span class="tok-s">"choice"</span>:<span class="tok-s">"a"</span>,<span class="tok-s">"rater"</span>:<span class="tok-s">"r_8x4k2m"</span>,<span class="tok-s">"ms"</span>:<span class="tok-n">1420</span>,<span class="tok-s">"first"</span>:<span class="tok-s">"b"</span>,<span class="tok-s">"at"</span>:<span class="tok-s">"2026-12-08T19:14:22.410Z"</span>}
+
+<span class="tok-k">event:</span> complete
+<span class="tok-k">data:</span> {<span class="tok-s">"votes_total"</span>:<span class="tok-n">7</span>}</code></pre>
+          </div>
+        </section>
+
+        <section class="doc-sec" id="errors">
+          <h2>Errors &amp; limits</h2>
+          <p>Every HTTP error returns a JSON envelope whose <code>error.status</code> matches the HTTP status code. In Python, every SDK exception inherits from <code>unroll.UnrollError</code>, and HTTP errors expose <code>.status</code>, <code>.code</code>, <code>.message</code>, <code>.details</code>, and <code>.retry_after</code>.</p>
+
+          <div class="codeblock">
+            <div class="codeblock__bar">
+              <span class="codeblock__label">json (error envelope)</span>
+              <button class="codeblock__copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>{
+  <span class="tok-k">"error"</span>: {
+    <span class="tok-k">"code"</span>: <span class="tok-s">"invalid_request"</span>,
+    <span class="tok-k">"message"</span>: <span class="tok-s">"votes_per_pair: must be a whole number from 1 to 100"</span>,
+    <span class="tok-k">"status"</span>: <span class="tok-n">400</span>
+  }
+}</code></pre>
+          </div>
+
+          <h3>HTTP status codes &amp; SDK exceptions</h3>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Error codes</th>
+                  <th>Python exception</th>
+                  <th>Cause</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>400</code></td>
+                  <td><code>invalid_request</code>, <code>invalid_json</code></td>
+                  <td><code>InvalidRequestError</code></td>
+                  <td>Missing, mistyped, or out-of-range field (message names the field), or invalid JSON body.</td>
+                </tr>
+                <tr>
+                  <td><code>401</code></td>
+                  <td><code>unauthorized</code></td>
+                  <td><code>AuthenticationError</code></td>
+                  <td>Missing or unknown <code>Authorization: Bearer</code> API key.</td>
+                </tr>
+                <tr>
+                  <td><code>403</code></td>
+                  <td><code>job_limit_reached</code></td>
+                  <td><code>PermissionDeniedError</code></td>
+                  <td>Key already holds the maximum concurrent live jobs (20 by default).</td>
+                </tr>
+                <tr>
+                  <td><code>404</code></td>
+                  <td><code>not_found</code>, <code>pair_not_found</code></td>
+                  <td><code>NotFoundError</code></td>
+                  <td>Job, pair, or media does not exist, expired, was deleted, or belongs to another key.</td>
+                </tr>
+                <tr>
+                  <td><code>409</code></td>
+                  <td><code>already_voted</code>, <code>duplicate_pair_id</code>, <code>vote_limit_reached</code></td>
+                  <td><code>ConflictError</code></td>
+                  <td>Duplicate vote on a pair, pair ID reused with different content, or 100,000-vote cap reached.</td>
+                </tr>
+                <tr>
+                  <td><code>411</code>, <code>413</code>, <code>415</code></td>
+                  <td><code>length_required</code>, <code>payload_too_large</code>, <code>too_many_pairs</code>, <code>job_media_full</code>, <code>unsupported_media_type</code></td>
+                  <td><code>InvalidRequestError</code></td>
+                  <td>Missing <code>Content-Length</code>, payload/pair/media limit exceeded, or disallowed/mismatched MIME type.</td>
+                </tr>
+                <tr>
+                  <td><code>422</code></td>
+                  <td><code>idempotency_key_reused</code></td>
+                  <td><code>InvalidRequestError</code></td>
+                  <td>Same <code>Idempotency-Key</code> sent with a different request body.</td>
+                </tr>
+                <tr>
+                  <td><code>429</code></td>
+                  <td><code>rate_limited</code></td>
+                  <td><code>RateLimitError</code></td>
+                  <td>Rate limit exceeded; wait <code>Retry-After</code> seconds (<code>exc.retry_after</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>500</code>, <code>503</code></td>
+                  <td><code>internal</code>, <code>busy</code></td>
+                  <td><code>ServerError</code></td>
+                  <td>Transient error or concurrent in-flight <code>Idempotency-Key</code> request; safe to retry.</td>
+                </tr>
+                <tr>
+                  <td>Client</td>
+                  <td><code>network</code>, <code>timeout</code></td>
+                  <td><code>NetworkError</code>, <code>WaitTimeout</code></td>
+                  <td>Server unreachable after retries, or <code>job.wait()</code> timed out (partial results remain in <code>exc.results</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Payload &amp; rate limits</h3>
+          <div class="doc-table-wrap">
+            <table class="doc-table doc-table--compact">
+              <thead>
+                <tr>
+                  <th>Limit</th>
+                  <th>Default value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>JSON request body</strong></td>
+                  <td>1,000,000 bytes (1 MB)</td>
+                </tr>
+                <tr>
+                  <td><strong>Uploaded media</strong></td>
+                  <td>5,000,000 bytes (5 MB) per file; 50,000,000 bytes (50 MB) per job</td>
+                </tr>
+                <tr>
+                  <td><strong>Pairs</strong></td>
+                  <td>500 per request; 2,000 per job</td>
+                </tr>
+                <tr>
+                  <td><strong>Field lengths</strong></td>
+                  <td><code>ask</code> 300 chars; text item 5,000 chars; URL 2,048 chars; IDs 64 chars</td>
+                </tr>
+                <tr>
+                  <td><strong>Metadata</strong></td>
+                  <td>8,192 bytes JSON per job; 2,048 bytes per pair</td>
+                </tr>
+                <tr>
+                  <td><strong>Votes &amp; retention</strong></td>
+                  <td><code>votes_per_pair</code> 1 to 100 (default 3); 100,000 votes/job; <code>ttl_hours</code> 1 to 168 (default 7 days)</td>
+                </tr>
+                <tr>
+                  <td><strong>Long-poll wait</strong></td>
+                  <td>Up to 25 seconds per request</td>
+                </tr>
+                <tr>
+                  <td><strong>Hosted rate quotas</strong></td>
+                  <td>20 concurrent live jobs/key; 60 new jobs/hour/key; 1,200 req/min/key (1,500 req/min/IP)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>Need higher concurrent quotas, dedicated specialist reliability slices, or private deployment? Write to <a href="mailto:hello@unroll.cc">hello@unroll.cc</a> or <a href="mailto:hello@unroll.cc" data-open-inq="ai_lab">request API credentials</a>.</p>
+        </section>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-theme="deep" aria-labelledby="foot-h">
+  <h2 class="visually-hidden" id="foot-h">Unroll</h2>
+  <div class="frame">
+    <div class="foot__base">
+      <p class="foot__legal"><span>© 2026 Unroll</span><a href="/">Overview</a><a href="/studios/">For game studios</a><a href="mailto:hello@unroll.cc">hello@unroll.cc</a><a href="#privacy" data-open-legal="privacy">Privacy</a><a href="#terms" data-open-legal="terms">Terms</a></p>
+      <span class="foot__acts">
+        <a class="foot__act foot__act--main" href="mailto:hello@unroll.cc" data-open-inq="ai_lab">Request API key<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
+        <a class="foot__act" href="#main">Back to top<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M4 7.5l4-4 4 4"/></svg></a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<dialog class="inq" id="inq-dialog" data-theme="paper" aria-labelledby="inq-h">
+  <div class="inq__bar">
+    <span>Unroll · Direct to founders</span>
+    <button class="inq__close" type="button" data-inq-close>Close</button>
+  </div>
+  <div class="inq__body">
+    <h2 class="inq__h" id="inq-h">Work with Unroll.</h2>
+    <p class="inq__sub">Send a note below or email <a href="mailto:hello@unroll.cc">hello@unroll.cc</a> directly.</p>
+    <div class="inq__tracks" role="group" aria-label="Inquiry type">
+      <button class="inq__track is-on" type="button" data-inq-track="ai_lab">AI lab / model team</button>
+      <button class="inq__track" type="button" data-inq-track="publisher">Game studio / ad network</button>
+      <button class="inq__track" type="button" data-inq-track="general">General</button>
+    </div>
+    <form id="inq-form" novalidate>
+      <input type="hidden" name="track" value="ai_lab" data-inq-track-val>
+      <div class="inq__hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      <div class="inq__row">
+        <div class="inq__field">
+          <label for="inq-name">Name</label>
+          <input id="inq-name" name="name" type="text" required autocomplete="name" placeholder="Your name">
+        </div>
+        <div class="inq__field">
+          <label for="inq-email">Work email</label>
+          <input id="inq-email" name="email" type="email" required autocomplete="email" placeholder="you@company.ai">
+        </div>
+      </div>
+      <div class="inq__field">
+        <label for="inq-company" data-inq-company-label>AI lab or company</label>
+        <input id="inq-company" name="company" type="text" autocomplete="organization" placeholder="Company or research team">
+      </div>
+      <div class="inq__field">
+        <label for="inq-details" data-inq-details-label>What model are you training or evaluating?</label>
+        <textarea id="inq-details" name="details" required placeholder="Share your modality (image, 3D, video, UI, voice), approximate volume, or timeline."></textarea>
+      </div>
+      <div class="inq__foot">
+        <button class="inq__submit" type="submit" data-inq-submit>Send message</button>
+        <span class="inq__note">Replies from hello@unroll.cc</span>
+      </div>
+      <div class="inq__msg" role="status" aria-live="polite" data-inq-msg></div>
+    </form>
+  </div>
+</dialog>
+
+<dialog class="inq" id="legal-dialog" data-theme="paper" aria-labelledby="legal-h">
+  <div class="inq__bar">
+    <span data-legal-k>Unroll · Legal</span>
+    <button class="inq__close" type="button" data-legal-close>Close</button>
+  </div>
+  <div class="inq__body">
+    <h2 class="inq__h" id="legal-h">Privacy</h2>
+    <div data-legal-body></div>
+  </div>
+</dialog>
+
+<script src="/inquiry.js"></script>
+<script>
+(() => {
+  // Sticky top bar state matching main site
+  const topBar = document.querySelector('[data-top]');
+  const syncTop = () => {
+    if (topBar) topBar.classList.toggle('is-stuck', window.scrollY > 12);
+  };
+
+  // Code example tabs (WAI-ARIA Tabs with keyboard navigation)
+  document.querySelectorAll('[data-tabs]').forEach((box) => {
+    const tabs = [...box.querySelectorAll('[role="tab"]')];
+    const panels = [...box.querySelectorAll('[role="tabpanel"]')];
+    const activate = (nextTab, focusTab = false) => {
+      tabs.forEach((tab) => {
+        const on = tab === nextTab;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        tab.tabIndex = on ? 0 : -1;
+      });
+      const targetId = nextTab.getAttribute('aria-controls');
+      panels.forEach((panel) => {
+        panel.hidden = panel.id !== targetId;
+      });
+      if (focusTab) nextTab.focus();
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activate(tab));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          activate(tabs[(idx + 1) % tabs.length], true);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          activate(tabs[(idx - 1 + tabs.length) % tabs.length], true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          activate(tabs[0], true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          activate(tabs[tabs.length - 1], true);
+        }
+      });
+    });
+  });
+
+  // Copy active code block contents to clipboard (with fallback)
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    if (!ok) throw new Error('copy failed');
+  }
+
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    let timer = null;
+    btn.addEventListener('click', async () => {
+      const block = btn.closest('.codeblock');
+      const activePanel = block.querySelector('[role="tabpanel"]:not([hidden])');
+      const pre = (activePanel || block).querySelector('pre');
+      if (!pre) return;
+      try {
+        await copyText(pre.textContent);
+        btn.textContent = 'Copied';
+        btn.classList.add('is-copied');
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('is-copied');
+        }, 1600);
+      } catch {
+        btn.textContent = 'Select & copy';
+      }
+    });
+  });
+
+  // Active scroll-spy for sticky sidebar navigation
+  const links = [...document.querySelectorAll('.docs-nav a')];
+  const secs = links
+    .map((a) => ({ link: a, el: document.querySelector(a.getAttribute('href')) }))
+    .filter((item) => item.el);
+
+  let rafPending = false;
+  const syncSpy = () => {
+    rafPending = false;
+    syncTop();
+    if (!secs.length) return;
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+    let current = secs[0].link;
+    if (atBottom) {
+      current = secs[secs.length - 1].link;
+    } else {
+      const offset = 128;
+      for (const item of secs) {
+        if (item.el.getBoundingClientRect().top <= offset) {
+          current = item.link;
+        }
+      }
+    }
+    links.forEach((a) => a.classList.toggle('is-cur', a === current));
+  };
+
+  const onScroll = () => {
+    if (!rafPending) {
+      rafPending = true;
+      window.requestAnimationFrame(syncSpy);
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  syncSpy();
+})();
+</script>
+</body>
+</html>

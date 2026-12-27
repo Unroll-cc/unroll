@@ -1,0 +1,166 @@
+/* Native inquiry dialog styled strictly with Unroll's original paper/ink/blue tokens */
+dialog.inq {
+  width: min(34rem, calc(100% - 2rem));
+  padding: 0;
+  border: 1px solid var(--color-ink, #111111);
+  border-radius: 0;
+  background: var(--ink-paper, #f2f2ee);
+  color: var(--color-ink, #111111);
+  box-shadow: 0 32px 80px -20px rgba(7, 11, 28, 0.45);
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+dialog.inq::backdrop {
+  background: rgba(10, 14, 34, 0.62);
+}
+.inq__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--line-paper, rgba(16, 20, 38, 0.14));
+  font: 500 0.75rem/1 var(--font-outlier, monospace);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted, #4f5568);
+}
+.inq__close {
+  background: none;
+  border: 1px solid var(--color-rule-strong, rgba(16, 20, 38, 0.28));
+  color: var(--color-ink, #111111);
+  padding: 0.35rem 0.65rem;
+  border-radius: 0;
+  font: 500 0.75rem/1 var(--font-outlier, monospace);
+  cursor: pointer;
+}
+.inq__close:hover {
+  border-color: var(--color-ink, #111111);
+}
+.inq__body {
+  padding: 1.5rem 1.5rem 1.65rem;
+}
+.inq__h {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.5rem, 3vw, 1.95rem);
+  line-height: 1.1;
+  font-weight: 400;
+  color: var(--ink-deep, #0b1228);
+}
+.inq__sub {
+  margin: 0 0 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--ink-muted, #4f5568);
+}
+.inq__sub a {
+  color: var(--ink-blue, #2b44ff);
+  text-underline-offset: 3px;
+}
+.inq__tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.1rem;
+}
+.inq__track {
+  background: #ffffff;
+  border: 1px solid var(--color-rule-strong, rgba(16, 20, 38, 0.24));
+  color: var(--color-ink, #111111);
+  padding: 0.45rem 0.85rem;
+  border-radius: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.inq__track.is-on {
+  background: var(--ink-blue, #3348ff);
+  border-color: var(--ink-blue, #3348ff);
+  color: #ffffff;
+}
+.inq__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+@media (max-width: 34rem) {
+  .inq__row { grid-template-columns: 1fr; }
+}
+.inq__field {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+.inq__field label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-deep, #0b1228);
+}
+.inq__field input,
+.inq__field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid var(--color-rule-strong, rgba(16, 20, 38, 0.26));
+  border-radius: 0;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--color-ink, #111111);
+}
+.inq__field input:focus,
+.inq__field textarea:focus {
+  outline: 2px solid var(--ink-blue, #3348ff);
+  outline-offset: -1px;
+}
+.inq__field textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+.inq__hp {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+.inq__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.35rem;
+}
+.inq__submit {
+  background: var(--ink-blue, #3348ff);
+  color: #ffffff;
+  border: none;
+  border-radius: 0;
+  padding: 0.72rem 1.25rem;
+  font: 600 0.9375rem/1 var(--font-body, sans-serif);
+  cursor: pointer;
+}
+.inq__submit:hover { filter: brightness(0.92); }
+.inq__submit:disabled { opacity: 0.6; cursor: wait; }
+.inq__note {
+  font-size: 0.8125rem;
+  color: var(--ink-muted, #4f5568);
+}
+.inq__msg {
+  display: none;
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.inq__msg.is-ok {
+  display: block;
+  background: #e7f6ee;
+  color: #0e5a3b;
+  border: 1px solid #9bd8ba;
+}
+.inq__msg.is-err {
+  display: block;
+  background: #fdeceb;
+  color: #9e2219;
+  border: 1px solid #f5b7b1;
+}

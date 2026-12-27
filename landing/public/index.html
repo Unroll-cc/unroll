@@ -3,13 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Unroll, live RL from human feedback</title>
-<meta name="description" content="Unroll streams human choices back to AI training runs. Explore the voting flow, try the player demo and compare paintings from the flower experiment.">
+<title>Unroll, live human feedback for AI from mobile game players</title>
+<meta name="description" content="Unroll replaces rewarded video ads in mobile games with quick preference tasks. AI companies get live human feedback for RLHF, and the game earns from the ad slot.">
+<link rel="canonical" href="https://unroll.cc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Unroll">
+<meta property="og:title" content="Unroll, live human feedback for AI from mobile game players">
+<meta property="og:description" content="Unroll replaces rewarded video ads in mobile games with quick preference tasks. AI companies get live human feedback for RLHF, and the game earns from the ad slot.">
+<meta property="og:url" content="https://unroll.cc/">
+<meta property="og:image" content="https://unroll.cc/assets/share-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Unroll logo and the line A reward function made of people, above an engraving of a crowd looking at paintings">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F2F2EE">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="pairs.css">
+<link rel="stylesheet" href="inquiry.css">
+<link rel="stylesheet" href="polish.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://unroll.cc/#org","name":"Unroll","url":"https://unroll.cc/","logo":"https://unroll.cc/assets/logo-512.png","email":"hello@unroll.cc","description":"Unroll turns rewarded ad slots in mobile games into quick preference tasks and streams the answers to AI companies as live human feedback.","sameAs":["https://github.com/Antony-X/unroll"]},{"@type":"WebSite","@id":"https://unroll.cc/#site","name":"Unroll","url":"https://unroll.cc/","publisher":{"@id":"https://unroll.cc/#org"}}]}</script>
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -22,11 +35,11 @@
     </a>
     <nav class="top__nav" aria-label="Page">
       <a class="top__link" href="#how">How it works</a>
-      <a class="top__link" href="#live">Live</a>
       <a class="top__link" href="#quality">Quality</a>
       <a class="top__link" href="#uses">Use cases</a>
       <a class="top__link" href="#publishers">Publishers</a>
-      <a class="top__cta" href="https://github.com/Antony-X/unroll/blob/main/docs/SDK.md"><span class="top__cta-long">Explore the SDK</span><span class="top__cta-short">SDK docs</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
+      <a class="top__link" href="/docs/">SDK docs</a>
+      <a class="top__cta" href="mailto:hello@unroll.cc" data-open-inq="ai_lab"><span class="top__cta-long">Get early access</span><span class="top__cta-short">Early access</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
     </nav>
   </div>
 </header>
@@ -38,10 +51,10 @@
     <div class="hero__head grid">
       <h1 id="hero-h">A reward function made of people.</h1>
       <div class="hero__say">
-        <p class="lead">Swap your reward model for real people. Humans score your rollouts live, during&nbsp;training.</p>
+        <p class="lead">Train online RLHF with real people instead of proxy reward models. Players score your rollouts in place of mobile game&nbsp;ads.</p>
         <div class="hero__acts">
-          <a class="btn btn--try" href="https://tap.unroll-pitch.workers.dev/" target="_blank" rel="noopener"><span class="btn__label"><b>Try it</b><small>Pick the better painting</small></span><span class="visually-hidden"> (opens the live voting app in a new tab)</span><i class="btn__tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></i></a>
-          <a class="link" href="https://github.com/Antony-X/unroll/blob/main/docs/SDK.md">Explore the SDK</a>
+          <a class="btn btn--try" href="mailto:hello@unroll.cc" data-open-inq="ai_lab"><span class="btn__label"><b>Get early access</b><small>Start with your model</small></span><i class="btn__tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></i></a>
+          <a class="link" href="/docs/">Read SDK docs</a>
         </div>
       </div>
     </div>
@@ -59,18 +72,17 @@
             <span class="call__state" role="status" data-call-state>scores back</span>
           </div>
 <pre class="call__code"><code>pairs  = policy.sample(prompts)
-scores = <b>unroll.judge</b>(pairs,
+scores = <a class="call__fn-link" href="/docs/"><b>unroll.judge</b></a>(pairs,
            ask="Which is better?")
 policy.update(pairs, scores)</code></pre>
           <div class="call__taps">
             <span class="call__picks" aria-hidden="true" data-call-picks><i data-pick="a"></i><i data-pick="b"></i><i data-pick="a"></i><i data-pick="a"></i><i data-pick="b"></i><i data-pick="a"></i></span>
-            <span class="mark-illus">illustration</span>
           </div>
         </div>
       </div>
     </div>
     <div class="hero__base">
-      <p class="hero__for"><i class="hero__dot" aria-hidden="true"></i><b>For post-training teams</b> whose output is a matter of&nbsp;taste.</p>
+      <p class="hero__for"><i class="hero__dot" aria-hidden="true"></i><b>For post-training teams</b> building image, 3D, UI, voice, and writing models where quality is a matter of&nbsp;taste.</p>
     </div>
   </div>
 </section>
@@ -81,8 +93,8 @@ policy.update(pairs, scores)</code></pre>
       <div class="why__say">
         <p class="eyebrow"><span>01</span>The problem</p>
         <h2 id="why-h">Code can’t grade taste.</h2>
-        <p class="lead">RL works best where code can score the output. Taste has no&nbsp;test.</p>
-        <p class="why__wait">Collecting ratings in advance means a lab trains on yesterday’s outputs. What do people think of the ones its model makes today?</p>
+        <p class="lead">Proxy AI judges get gamed. Your reward score climbs while real users like the outputs&nbsp;less.</p>
+        <p class="why__wait">Static labeling batches arrive days or weeks after the checkpoint moves on. Online RL needs live human judgment on what your model generates&nbsp;today.</p>
       </div>
       <div class="why__stage">
         <figure class="art art--eye" data-slot="eye" data-alt="A public-domain etching of a human eye, printed in the brand blue">
@@ -107,8 +119,8 @@ policy.update(pairs, scores)</code></pre>
         <thead><tr><th scope="col">Scorer</th><th scope="col">Judges taste</th><th scope="col">Arrives</th></tr></thead>
         <tbody>
           <tr><th scope="row">Unit tests</th><td><i class="dot dot--no" aria-hidden="true"></i>no</td><td>instantly</td></tr>
-          <tr><th scope="row">Offline ratings</th><td><i class="dot dot--yes" aria-hidden="true"></i>yes</td><td>late, on stale samples</td></tr>
-          <tr><th scope="row">A reward model</th><td><i class="dot dot--half" aria-hidden="true"></i>a guess</td><td>instantly; the policy learns to&nbsp;fool&nbsp;it</td></tr>
+          <tr><th scope="row">Static batches</th><td><i class="dot dot--yes" aria-hidden="true"></i>yes</td><td>days or weeks too&nbsp;late</td></tr>
+          <tr><th scope="row">Proxy reward model</th><td><i class="dot dot--half" aria-hidden="true"></i>a guess</td><td>instantly; the policy learns to&nbsp;hack&nbsp;it</td></tr>
           <tr class="score__us"><th scope="row">Unroll</th><td><i class="dot dot--us" aria-hidden="true"></i>yes, people</td><td>mid-step, live</td></tr>
         </tbody>
       </table>
@@ -123,7 +135,7 @@ policy.update(pairs, scores)</code></pre>
         <p class="eyebrow"><span>02</span>How it works</p>
         <h2 id="how-h">One call inside your step.</h2>
       </div>
-      <p class="head__lead">Send two outputs and a question. Each choice streams back as a person votes.</p>
+      <p class="head__lead">Your training loop sends candidate pairs. Players pick in about a second instead of a 30-second ad, and checked preferences stream straight&nbsp;back.</p>
     </div>
     <figure class="plate plate--deep" data-theme="deep">
       <i class="plate__cross plate__cross--tl" aria-hidden="true"></i><i class="plate__cross plate__cross--tr" aria-hidden="true"></i><i class="plate__cross plate__cross--bl" aria-hidden="true"></i><i class="plate__cross plate__cross--br" aria-hidden="true"></i>
@@ -136,61 +148,14 @@ policy.update(pairs, scores)</code></pre>
   </div>
 </section>
 
-<section class="band live" id="live" aria-labelledby="live-h">
-  <div class="frame">
-    <div class="head grid">
-      <div class="head__title">
-        <p class="eyebrow"><span>03</span>Live</p>
-        <h2 id="live-h">Scores land while the step&nbsp;runs.</h2>
-      </div>
-      <p class="head__lead">A lab can ask several people about the same pair. Each vote streams back as it&nbsp;happens.</p>
-    </div>
-    <figure class="lve" data-live>
-      <ol class="lve__strip">
-        <li class="lve__f">
-          <div class="lve__p lve__p--face" aria-hidden="true"><svg class="lve__ring lve__ring--face" viewBox="0 0 100 100" preserveAspectRatio="none" data-seed="21"><path pathLength="1" d="M9.3 37.5 C9.6 36.2 10.5 32.1 11.5 29.5 C12.5 26.8 13.7 24.1 15.2 21.7 C16.7 19.2 18.5 16.8 20.6 14.8 C22.7 12.7 25.1 10.8 27.7 9.4 C30.2 7.9 33.1 6.8 36.0 6.0 C38.8 5.3 41.8 4.9 44.7 4.9 C47.6 4.8 50.6 5.2 53.4 5.8 C56.2 6.3 58.9 7.2 61.6 8.2 C64.2 9.1 66.7 10.4 69.1 11.7 C71.6 13.0 73.9 14.4 76.2 16.0 C78.4 17.6 80.6 19.3 82.7 21.2 C84.8 23.1 86.8 25.1 88.6 27.4 C90.4 29.7 92.1 32.2 93.4 34.8 C94.7 37.5 95.8 40.4 96.5 43.3 C97.1 46.2 97.4 49.3 97.3 52.3 C97.1 55.3 96.6 58.4 95.7 61.3 C94.8 64.2 93.4 67.0 91.9 69.5 C90.4 72.0 88.5 74.4 86.5 76.5 C84.5 78.7 82.3 80.6 80.1 82.3 C77.9 84.1 75.5 85.7 73.1 87.1 C70.7 88.5 68.2 89.9 65.6 91.0 C63.0 92.2 60.4 93.2 57.6 94.0 C54.8 94.8 51.9 95.5 49.0 95.9 C46.0 96.2 42.9 96.3 39.9 96.0 C36.9 95.7 33.8 95.1 30.9 94.1 C28.1 93.0 25.2 91.6 22.7 89.8 C20.2 88.1 17.8 85.9 15.8 83.6 C13.8 81.3 12.2 78.6 10.8 75.9 C9.4 73.2 8.4 70.3 7.6 67.5 C6.7 64.6 6.3 61.7 5.9 58.8 C5.5 56.0 5.4 53.1 5.4 50.2 C5.4 47.3 5.6 44.5 5.9 41.6 C6.3 38.7 6.8 35.8 7.5 33.0 C8.3 30.1 9.3 27.2 10.5 24.5 C11.8 21.7 13.4 19.0 15.3 16.5 C17.2 14.1 20.8 10.9 21.9 9.8"/></svg></div>
-          <p class="lve__cap"><b>1</b><span>A player gets a choice instead of an&nbsp;ad.</span></p>
-        </li>
-        <li class="lve__f">
-          <div class="lve__p" aria-hidden="true">
-            <div class="lve__sheet" data-theme="paper">
-              <p class="lve__q">Which is prettier?</p>
-              <div class="lve__pair">
-                <span class="lve__opt"><img src="assets/flowers/test02-after.webp" width="480" height="480" alt=""><svg class="lve__ring lve__ring--pick" viewBox="0 0 100 100" preserveAspectRatio="none" data-seed="12"><path pathLength="1" d="M5.7 34.7 C6.3 33.4 7.7 29.0 9.2 26.4 C10.8 23.8 12.7 21.4 14.8 19.3 C16.9 17.2 19.4 15.4 21.9 13.8 C24.4 12.3 27.2 11.1 29.9 10.1 C32.6 9.1 35.4 8.4 38.1 7.8 C40.9 7.2 43.7 6.9 46.5 6.7 C49.3 6.4 52.1 6.4 54.9 6.5 C57.7 6.6 60.6 6.8 63.4 7.4 C66.2 7.9 69.2 8.6 71.9 9.6 C74.7 10.7 77.5 12.0 80.0 13.7 C82.5 15.3 85.0 17.3 87.0 19.6 C89.1 21.8 90.9 24.5 92.3 27.2 C93.7 29.9 94.7 32.9 95.4 35.9 C96.1 38.8 96.3 42.0 96.3 45.0 C96.3 47.9 95.9 51.0 95.3 53.8 C94.8 56.7 93.9 59.5 93.0 62.2 C92.0 64.9 90.8 67.6 89.6 70.1 C88.3 72.7 86.9 75.2 85.3 77.6 C83.7 80.0 82.0 82.4 80.0 84.6 C78.0 86.8 75.9 89.0 73.5 90.8 C71.1 92.7 68.4 94.4 65.6 95.7 C62.8 97.0 59.7 98.0 56.6 98.5 C53.6 99.1 50.3 99.2 47.2 98.9 C44.1 98.7 40.9 97.9 38.0 96.9 C35.1 95.9 32.3 94.4 29.7 92.8 C27.1 91.2 24.7 89.2 22.5 87.2 C20.3 85.2 18.3 83.0 16.5 80.7 C14.6 78.5 12.9 76.1 11.3 73.6 C9.8 71.2 8.3 68.6 7.0 66.0 C5.8 63.3 4.6 60.5 3.7 57.6 C2.8 54.7 2.1 51.6 1.8 48.6 C1.5 45.5 1.4 42.2 1.8 39.1 C2.3 36.0 3.1 32.7 4.3 29.8 C5.4 26.8 7.1 24.0 9.0 21.4 C10.9 18.9 13.3 16.6 15.8 14.6 C18.2 12.6 22.4 10.4 23.8 9.6"/></svg></span>
-                <span class="lve__opt"><img src="assets/flowers/test02-before.webp" width="480" height="480" alt=""></span>
-              </div>
-            </div>
-          </div>
-          <p class="lve__cap"><b>2</b><span>One tap to pick a favourite.</span></p>
-        </li>
-        <li class="lve__f">
-          <div class="lve__p" aria-hidden="true">
-            <div class="lve__run" data-theme="paper">
-              <p class="lve__step">Step 2,418</p>
-              <ol class="lve__rows">
-                <li class="is-new"><span>picked A</span><time>0.9 s</time><svg class="lve__ring lve__ring--row" viewBox="0 0 100 100" preserveAspectRatio="none" data-seed="13"><path pathLength="1" d="M6.5 33.5 C7.0 32.3 8.4 28.3 9.8 25.9 C11.3 23.4 13.1 21.0 15.2 18.9 C17.3 16.8 19.8 14.8 22.4 13.2 C25.1 11.6 28.1 10.3 31.1 9.4 C34.1 8.4 37.4 7.9 40.5 7.6 C43.7 7.3 46.9 7.5 50.0 7.7 C53.1 8.0 56.1 8.7 59.1 9.4 C62.0 10.1 64.8 11.0 67.6 12.1 C70.3 13.1 73.0 14.3 75.6 15.6 C78.2 16.9 80.7 18.4 83.1 20.0 C85.6 21.7 88.0 23.4 90.1 25.5 C92.2 27.5 94.3 29.7 95.9 32.1 C97.5 34.5 98.9 37.2 99.9 39.9 C100.8 42.7 101.4 45.6 101.5 48.5 C101.6 51.3 101.2 54.3 100.5 57.1 C99.8 59.9 98.5 62.6 97.1 65.2 C95.6 67.7 93.8 70.1 91.8 72.3 C89.9 74.5 87.6 76.5 85.3 78.3 C83.1 80.2 80.6 81.8 78.1 83.4 C75.6 85.0 73.1 86.4 70.3 87.7 C67.6 89.0 64.8 90.2 61.9 91.2 C58.9 92.2 55.9 93.1 52.7 93.6 C49.5 94.2 46.2 94.6 42.9 94.5 C39.6 94.5 36.2 94.1 33.0 93.4 C29.8 92.6 26.5 91.4 23.7 90.0 C20.8 88.5 18.0 86.6 15.7 84.6 C13.4 82.5 11.3 80.1 9.6 77.7 C7.9 75.3 6.5 72.6 5.4 70.0 C4.3 67.3 3.5 64.6 2.9 61.9 C2.2 59.2 1.9 56.5 1.6 53.7 C1.4 51.0 1.3 48.3 1.5 45.5 C1.6 42.8 1.9 40.0 2.5 37.2 C3.1 34.4 3.9 31.6 5.0 28.9 C6.2 26.2 7.7 23.4 9.5 21.0 C11.4 18.5 13.6 16.1 16.1 14.1 C18.6 12.0 23.2 9.7 24.6 8.8"/></svg></li>
-                <li><span>picked B</span><time>1.1 s</time></li>
-                <li><span>picked A</span><time>1.0 s</time></li>
-              </ol>
-              <p class="lve__count"><b data-live-count>41</b> of 64 in</p>
-            </div>
-          </div>
-          <p class="lve__cap"><b>3</b><span>It lands in your run, mid&nbsp;step.</span></p>
-        </li>
-      </ol>
-      <p class="mark-illus">illustration</p>
-    </figure>
-  </div>
-</section>
-
 <section class="band quality" id="quality" aria-labelledby="quality-h">
   <div class="frame">
     <div class="head grid">
       <div class="head__title">
-        <p class="eyebrow"><span>04</span>Quality</p>
-        <h2 id="quality-h">Every round must beat the&nbsp;last.</h2>
+        <p class="eyebrow"><span>03</span>Quality</p>
+        <h2 id="quality-h">Clean human signal, routed to the right&nbsp;people.</h2>
       </div>
-      <p class="head__lead">Live people need live&nbsp;checks.</p>
+      <p class="head__lead">Live feedback needs live checks, taste separation, and domain&nbsp;routing.</p>
     </div>
     <figure class="details">
       <i class="plate__cross plate__cross--tl" aria-hidden="true"></i><i class="plate__cross plate__cross--tr" aria-hidden="true"></i><i class="plate__cross plate__cross--bl" aria-hidden="true"></i><i class="plate__cross plate__cross--br" aria-hidden="true"></i>
@@ -198,33 +163,22 @@ policy.update(pairs, scores)</code></pre>
         <li class="det">
           <div class="det__print"><img src="assets/art/rivals-d1.webp" width="720" height="480" alt="Detail of Daumier’s lithograph: an artist in a tall hat squints at a rival’s canvas, printed in blue"></div>
           <p class="det__k"><span>01</span>Check pairs</p>
-          <h3 class="det__t">Known answers catch careless&nbsp;taps.</h3>
+          <h3 class="det__t">Hidden pairs with known answers catch careless taps and discard bad&nbsp;sessions.</h3>
         </li>
         <li class="det">
           <div class="det__print"><img src="assets/art/rivals-d2.webp" width="720" height="480" alt="Detail of the same lithograph: a queue of top hats waiting their turn at the wall, printed in blue"></div>
-          <p class="det__k"><span>02</span>Rate limits</p>
-          <h3 class="det__t">No one person can flood a&nbsp;batch.</h3>
+          <p class="det__k"><span>02</span>Reliability</p>
+          <h3 class="det__t">Consistent players earn higher scores so you can set stricter&nbsp;filters.</h3>
         </li>
         <li class="det">
           <div class="det__print"><img src="assets/art/rivals-d3.webp" width="720" height="480" alt="Detail of the same lithograph: two artists lean in side by side to judge one canvas, printed in blue"></div>
-          <p class="det__k"><span>03</span>Agreement</p>
-          <h3 class="det__t">Several people per pair; you see how far they&nbsp;agree.</h3>
+          <p class="det__k"><span>03</span>Taste groups</p>
+          <h3 class="det__t">Split conflicting visual or style tastes instead of averaging them&nbsp;away.</h3>
         </li>
-        <li class="det det--gate">
+        <li class="det">
           <div class="det__print"><img src="assets/art/rivals-d4.webp" width="720" height="480" alt="Detail of the same lithograph: an artist in a bowler hat presses close to the canvas to inspect it, printed in blue"></div>
-          <div class="det__ui frag" data-theme="paper" aria-label="Our overnight test run: rounds 1, 2 and 4 were kept; rounds 3 and 5 were thrown away">
-            <p class="frag__k frag__k--gate"><span class="chip chip--real">Our test run</span></p>
-            <ol class="gate" aria-hidden="true">
-              <li class="gate__kept"><span class="gate__n"></span></li>
-              <li class="gate__kept"><span class="gate__n"></span></li>
-              <li class="gate__out"><span class="gate__n"></span></li>
-              <li class="gate__kept"><span class="gate__n"></span></li>
-              <li class="gate__out"><span class="gate__n"></span></li>
-            </ol>
-            <p class="frag__out frag__out--blue">→ 2 of 5 thrown&nbsp;away</p>
-          </div>
-          <p class="det__k"><span>04</span>New prompts</p>
-          <h3 class="det__t">A round that loses on new prompts is thrown&nbsp;away.</h3>
+          <p class="det__k"><span>04</span>Fingerprints</p>
+          <h3 class="det__t">Route pairs to players proven sharp on your exact&nbsp;domain.</h3>
         </li>
       </ol>
     </figure>
@@ -235,15 +189,15 @@ policy.update(pairs, scores)</code></pre>
   <div class="frame">
     <i class="plate__cross plate__cross--tl" aria-hidden="true"></i><i class="plate__cross plate__cross--tr" aria-hidden="true"></i><i class="plate__cross plate__cross--bl" aria-hidden="true"></i><i class="plate__cross plate__cross--br" aria-hidden="true"></i>
     <div class="uses__head">
-      <div class="uses__labs"><p class="eyebrow"><span>05</span>Use cases</p></div>
+      <div class="uses__labs"><p class="eyebrow"><span>04</span>Use cases</p></div>
       <p class="askline" aria-hidden="true" data-pairs-askline>
         <code class="askline__fn">unroll.judge(pairs, <b>ask=</b></code>
-        <span class="askline__q"><span class="askline__mark askline__mark--open">“</span><span class="askline__text" data-pairs-ask-text>Which layout reads clearer?</span><span class="askline__caret"></span><span class="askline__mark">”</span><span class="askline__end">)</span></span>
+        <span class="askline__q"><span class="askline__mark askline__mark--open">“</span><span class="askline__text" data-pairs-ask-text>Which storefront reads clearer?</span><span class="askline__caret"></span><span class="askline__mark">”</span><span class="askline__end">)</span></span>
       </p>
       <div class="uses__sub">
         <div class="uses__say">
           <h2 class="uses__h" id="uses-h">Change the question, not the&nbsp;code.</h2>
-          <p>Ask people about layouts, voice, writing tone or game&nbsp;levels.</p>
+          <p>Score UI layouts, photorealism, 3D lighting, animals, voice, and writing&nbsp;tone.</p>
         </div>
         <p class="uses__hint" data-pairs-hint><span data-pairs-hint-text>Pick the better&nbsp;one.</span></p>
       </div>
@@ -251,111 +205,82 @@ policy.update(pairs, scores)</code></pre>
     <ul class="pcs" data-pairs>
       <li class="pc" data-theme="paper">
         <div class="pc__pair" role="group" aria-labelledby="pc-q1">
-          <button class="pc__opt" type="button" data-side="a" aria-pressed="false" aria-label="A, a cluttered page with a popup, three buttons and text running over the picture"><img src="assets/layout-cluttered.svg" width="320" height="240" alt=""></button>
-          <button class="pc__opt" type="button" data-side="b" aria-pressed="false" aria-label="B, a tidy page with one headline, one picture and one button"><img src="assets/layout-tidy.svg" width="320" height="240" alt=""></button>
-          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 vote</span>
+          <button class="pc__opt pc__opt--ui" type="button" data-side="a" aria-pressed="false" aria-label="A, a bright light storefront with a side-by-side laptop photo and clear button"><img src="assets/examples/storefront_a.webp" width="720" height="480" alt=""></button>
+          <button class="pc__opt pc__opt--ui" type="button" data-side="b" aria-pressed="false" aria-label="B, a dark editorial storefront with a centered serif headline and laptop photo"><img src="assets/examples/storefront_b.webp" width="720" height="480" alt=""></button>
+          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 pick</span>
         </div>
         <p class="pc__say" role="status" data-pairs-say></p>
         <p class="pc__k">Web and UI</p>
-        <p class="pc__q" id="pc-q1">Which layout reads clearer?</p>
+        <p class="pc__q" id="pc-q1">Which storefront reads clearer?</p>
       </li>
       <li class="pc" data-theme="paper">
         <div class="pc__pair" role="group" aria-labelledby="pc-q2">
-          <button class="pc__opt" type="button" data-side="a" aria-pressed="false" aria-label="A, an engraved eye, clean"><img src="assets/frame-clean.webp" width="480" height="360" alt=""></button>
-          <button class="pc__opt" type="button" data-side="b" aria-pressed="false" aria-label="B, the same eye with two pupils and a melted smear"><img src="assets/frame-glitch.webp" width="480" height="360" alt=""></button>
-          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 vote</span>
+          <button class="pc__opt pc__opt--photo" type="button" data-side="a" aria-pressed="false" aria-label="A, a natural oak armchair with woven mustard fabric in soft daylight"><img src="assets/examples/c2_a_n03.webp" width="720" height="507" alt=""></button>
+          <button class="pc__opt pc__opt--photo" type="button" data-side="b" aria-pressed="false" aria-label="B, an overprocessed glossy plastic-looking armchair with harsh yellow highlights"><img src="assets/examples/c2_g_n03.webp" width="720" height="507" alt=""></button>
+          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 pick</span>
         </div>
         <p class="pc__say" role="status" data-pairs-say></p>
-        <p class="pc__k">Images and video</p>
-        <p class="pc__q" id="pc-q2">Which frame looks right?</p>
+        <p class="pc__k">Image realism</p>
+        <p class="pc__q" id="pc-q2">Which armchair looks natural?</p>
       </li>
       <li class="pc" data-theme="paper">
         <div class="pc__pair" role="group" aria-labelledby="pc-q3">
-          <button class="pc__opt" type="button" data-side="a" aria-pressed="false" aria-label="A, a flat robotic waveform, every pulse the same, the pitch one straight line"><img src="assets/voice-robotic.svg" width="320" height="240" alt=""></button>
-          <button class="pc__opt" type="button" data-side="b" aria-pressed="false" aria-label="B, a lively waveform with words and pauses, the pitch rising and falling"><img src="assets/voice-natural.svg" width="320" height="240" alt=""></button>
-          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 vote</span>
+          <button class="pc__opt pc__opt--contain pc__opt--chair-soft" type="button" data-side="a" aria-pressed="false" aria-label="A, a 3D wooden dining chair rendered in soft warm studio daylight"><img src="assets/examples/chair3d_soft.webp" width="640" height="640" alt=""></button>
+          <button class="pc__opt pc__opt--contain pc__opt--chair-drama" type="button" data-side="b" aria-pressed="false" aria-label="B, the same 3D wooden dining chair rendered in dramatic lighting against deep green"><img src="assets/examples/chair3d_drama.webp" width="640" height="640" alt=""></button>
+          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 pick</span>
         </div>
         <p class="pc__say" role="status" data-pairs-say></p>
-        <p class="pc__k">Voice</p>
-        <p class="pc__q" id="pc-q3">Which voice sounds natural?</p>
+        <p class="pc__k">3D &amp; lighting</p>
+        <p class="pc__q" id="pc-q3">Which lighting feels cleaner?</p>
       </li>
       <li class="pc" data-theme="paper">
         <div class="pc__pair" role="group" aria-labelledby="pc-q4">
-          <button class="pc__opt" type="button" data-side="a" aria-pressed="false" aria-label="A, a reply that says Request 4471 processed. Do not reply."><span class="tone" aria-hidden="true"><span class="tone__slip tone__slip--cold">Request 4471 processed. Do not reply.</span></span></button>
-          <button class="pc__opt" type="button" data-side="b" aria-pressed="false" aria-label="B, a reply that says So sorry! Your refund is on its way."><span class="tone" aria-hidden="true"><span class="tone__slip tone__slip--warm">So sorry! Your refund is on its way.</span></span></button>
-          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 vote</span>
+          <button class="pc__opt pc__opt--puppy" type="button" data-side="a" aria-pressed="false" aria-label="A, a natural photograph of a golden retriever puppy wearing a yellow raincoat on a wooden floor"><img src="assets/examples/puppy_a.webp" width="720" height="720" alt=""></button>
+          <button class="pc__opt pc__opt--puppy" type="button" data-side="b" aria-pressed="false" aria-label="B, an overprocessed neon glossy puppy portrait with synthetic highlights"><img src="assets/examples/puppy_gloss.webp" width="720" height="720" alt=""></button>
+          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 pick</span>
         </div>
         <p class="pc__say" role="status" data-pairs-say></p>
-        <p class="pc__k">Writing tone</p>
-        <p class="pc__q" id="pc-q4">Which reply sounds like us?</p>
+        <p class="pc__k">Animals</p>
+        <p class="pc__q" id="pc-q4">Which photo looks natural?</p>
       </li>
       <li class="pc" data-theme="paper">
         <div class="pc__pair" role="group" aria-labelledby="pc-q5">
-          <button class="pc__opt" type="button" data-side="a" aria-pressed="false" aria-label="A, an agent that finishes four steps, each one checked"><img src="assets/agent-clean.svg" width="320" height="240" alt=""></button>
-          <button class="pc__opt" type="button" data-side="b" aria-pressed="false" aria-label="B, an agent that fails the same step again and again, stuck in a loop"><img src="assets/agent-loop.svg" width="320" height="240" alt=""></button>
-          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 vote</span>
+          <button class="pc__opt" type="button" data-side="a" aria-pressed="false" aria-label="A, a flat robotic waveform, every pulse the same, the pitch one straight line"><img src="assets/voice-robotic.svg" width="320" height="240" alt=""></button>
+          <button class="pc__opt" type="button" data-side="b" aria-pressed="false" aria-label="B, a lively waveform with words and pauses, the pitch rising and falling"><img src="assets/voice-natural.svg" width="320" height="240" alt=""></button>
+          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 pick</span>
         </div>
         <p class="pc__say" role="status" data-pairs-say></p>
-        <p class="pc__k">Agent behaviour</p>
-        <p class="pc__q" id="pc-q5">Which agent would you trust?</p>
+        <p class="pc__k">Voice</p>
+        <p class="pc__q" id="pc-q5">Which voice sounds natural?</p>
       </li>
       <li class="pc" data-theme="paper">
         <div class="pc__pair" role="group" aria-labelledby="pc-q6">
-          <button class="pc__opt" type="button" data-side="a" aria-pressed="false" aria-label="A, a level with steps you can jump up, coins on the way, to the flag"><img src="assets/level-fair.svg" width="320" height="240" alt=""></button>
-          <button class="pc__opt" type="button" data-side="b" aria-pressed="false" aria-label="B, a level with a pit too wide to jump and the flag out of reach"><img src="assets/level-gap.svg" width="320" height="240" alt=""></button>
-          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 vote</span>
+          <button class="pc__opt" type="button" data-side="a" aria-pressed="false" aria-label="A, a reply that says Request 4471 processed. Do not reply."><span class="tone" aria-hidden="true"><span class="tone__slip tone__slip--cold">Request 4471 processed. Do not reply.</span></span></button>
+          <button class="pc__opt" type="button" data-side="b" aria-pressed="false" aria-label="B, a reply that says So sorry! Your refund is on its way."><span class="tone" aria-hidden="true"><span class="tone__slip tone__slip--warm">So sorry! Your refund is on its way.</span></span></button>
+          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 pick</span>
         </div>
         <p class="pc__say" role="status" data-pairs-say></p>
-        <p class="pc__k">Game levels</p>
-        <p class="pc__q" id="pc-q6">Which level is more fun?</p>
+        <p class="pc__k">Writing tone</p>
+        <p class="pc__q" id="pc-q6">Which reply sounds like us?</p>
       </li>
       <li class="pc" data-theme="paper">
         <div class="pc__pair" role="group" aria-labelledby="pc-q7">
-          <button class="pc__opt" type="button" data-side="a" aria-pressed="false" aria-label="A, a cube mesh broken apart, with a hole and spikes"><img src="assets/mesh-broken.svg" width="320" height="240" alt=""></button>
-          <button class="pc__opt" type="button" data-side="b" aria-pressed="false" aria-label="B, a solid shaded cube mesh"><img src="assets/mesh-solid.svg" width="320" height="240" alt=""></button>
-          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">+1 vote</span>
+          <button class="pc__opt pc__opt--check-chair" type="button" data-side="a" data-check="pass" aria-pressed="false" aria-label="A, an intact mustard armchair with four wooden legs standing cleanly"><img src="assets/examples/n08_chair_a_sq.webp" width="720" height="720" alt=""></button>
+          <button class="pc__opt pc__opt--check-chair" type="button" data-side="b" data-check="fail" aria-pressed="false" aria-label="B, a broken AI armchair with duplicate fused seats and extra legs sticking out"><img src="assets/examples/n08_chair_broken_sq.webp" width="720" height="720" alt=""></button>
+          <span class="pc__check" aria-hidden="true"></span><span class="pc__plus keep-motion" aria-hidden="true">Check</span>
         </div>
         <p class="pc__say" role="status" data-pairs-say></p>
-        <p class="pc__k">3D</p>
-        <p class="pc__q" id="pc-q7">Which mesh looks solid?</p>
+        <p class="pc__k">Hidden quality check</p>
+        <p class="pc__q" id="pc-q7">Which chair is intact?</p>
       </li>
-      <li class="pc pc--yours" data-theme="paper"><a class="pc__link" href="https://github.com/Antony-X/unroll/blob/main/docs/SDK.md" aria-label="Choose a question for your voting job"></a>
+      <li class="pc pc--yours" data-theme="paper"><a class="pc__link" href="mailto:hello@unroll.cc" data-open-inq="ai_lab" aria-label="Send us your question"></a>
         <div class="pc__yours" aria-hidden="true"><code>ask=“<span class="pc__caret"></span>”</code></div>
         <span class="pc__gap" aria-hidden="true"></span>
         <p class="pc__k">Your model</p>
         <p class="pc__q">Your question here.</p>
       </li>
     </ul>
-    <p class="uses__foot">Try either side. These sample choices stay in your browser.</p>
-  </div>
-</section>
-<section class="band proof" id="proof" aria-labelledby="proof-h">
-  <div class="frame">
-    <i class="plate__cross plate__cross--tl band__cross" aria-hidden="true"></i><i class="plate__cross plate__cross--tr band__cross" aria-hidden="true"></i><i class="plate__cross plate__cross--bl band__cross" aria-hidden="true"></i><i class="plate__cross plate__cross--br band__cross" aria-hidden="true"></i>
-    <div class="head grid">
-      <div class="head__title">
-        <p class="eyebrow"><span>06</span>Before and after</p>
-        <h2 id="proof-h">Two checkpoints, eight held-out flowers.</h2>
-      </div>
-    </div>
-    <figure class="sheet sheet--ba">
-      <i class="plate__cross plate__cross--tl" aria-hidden="true"></i><i class="plate__cross plate__cross--tr" aria-hidden="true"></i><i class="plate__cross plate__cross--bl" aria-hidden="true"></i><i class="plate__cross plate__cross--br" aria-hidden="true"></i>
-      <div class="sheet__bar"><a href="https://antony-x.github.io/unroll/flowers.html">Compare all 16 pairs blind ↗</a></div>
-      <div class="ba">
-        <p class="ba__k ba__k--before">Earlier checkpoint</p>
-        <p class="ba__k ba__k--after">After human feedback</p>
-        <p class="ba__k ba__k--before ba__k--two" aria-hidden="true">Earlier checkpoint</p>
-        <p class="ba__k ba__k--after ba__k--two" aria-hidden="true">After human feedback</p>
-        <div class="ba__pair"><img class="ba__img ba__img--before" src="assets/flowers/test00-before.webp" width="480" height="480" loading="lazy" decoding="async" alt="Earlier checkpoint, a sunflower"><img class="ba__img ba__img--after" src="assets/flowers/test00-after.webp" width="480" height="480" loading="lazy" decoding="async" alt="After human feedback, a sunflower"></div>
-        <div class="ba__pair"><img class="ba__img ba__img--before" src="assets/flowers/test12-before.webp" width="480" height="480" loading="lazy" decoding="async" alt="Earlier checkpoint, an orange tiger lily"><img class="ba__img ba__img--after" src="assets/flowers/test12-after.webp" width="480" height="480" loading="lazy" decoding="async" alt="After human feedback, an orange tiger lily"></div>
-        <div class="ba__pair"><img class="ba__img ba__img--before" src="assets/flowers/test02-before.webp" width="480" height="480" loading="lazy" decoding="async" alt="Earlier checkpoint, a purple tulip"><img class="ba__img ba__img--after" src="assets/flowers/test02-after.webp" width="480" height="480" loading="lazy" decoding="async" alt="After human feedback, a purple tulip"></div>
-        <div class="ba__pair"><img class="ba__img ba__img--before" src="assets/flowers/test03-before.webp" width="480" height="480" loading="lazy" decoding="async" alt="Earlier checkpoint, a scarlet poppy"><img class="ba__img ba__img--after" src="assets/flowers/test03-after.webp" width="480" height="480" loading="lazy" decoding="async" alt="After human feedback, a scarlet poppy"></div>
-        <div class="ba__pair"><img class="ba__img ba__img--before" src="assets/flowers/test04-before.webp" width="480" height="480" loading="lazy" decoding="async" alt="Earlier checkpoint, a white daisy"><img class="ba__img ba__img--after" src="assets/flowers/test04-after.webp" width="480" height="480" loading="lazy" decoding="async" alt="After human feedback, a white daisy"></div>
-        <div class="ba__pair"><img class="ba__img ba__img--before" src="assets/flowers/test05-before.webp" width="480" height="480" loading="lazy" decoding="async" alt="Earlier checkpoint, a pink lotus"><img class="ba__img ba__img--after" src="assets/flowers/test05-after.webp" width="480" height="480" loading="lazy" decoding="async" alt="After human feedback, a pink lotus"></div>
-        <div class="ba__pair"><img class="ba__img ba__img--before" src="assets/flowers/test06-before.webp" width="480" height="480" loading="lazy" decoding="async" alt="Earlier checkpoint, a blue iris"><img class="ba__img ba__img--after" src="assets/flowers/test06-after.webp" width="480" height="480" loading="lazy" decoding="async" alt="After human feedback, a blue iris"></div>
-        <div class="ba__pair"><img class="ba__img ba__img--before" src="assets/flowers/test07-before.webp" width="480" height="480" loading="lazy" decoding="async" alt="Earlier checkpoint, a branch of cherry blossom"><img class="ba__img ba__img--after" src="assets/flowers/test07-after.webp" width="480" height="480" loading="lazy" decoding="async" alt="After human feedback, a branch of cherry blossom"></div>
-      </div>
-    </figure>
+    <p class="uses__foot">Try either side on any pair above, including the hidden quality check. We also adapt custom lab rubrics into one-second game-ready choices.</p>
   </div>
 </section>
 
@@ -373,30 +298,147 @@ policy.update(pairs, scores)</code></pre>
       <i class="plate__cross plate__cross--tl" aria-hidden="true"></i><i class="plate__cross plate__cross--tr" aria-hidden="true"></i><i class="plate__cross plate__cross--bl" aria-hidden="true"></i><i class="plate__cross plate__cross--br" aria-hidden="true"></i>
       <div class="pub__stage">
         <div class="pub__say">
-          <p class="eyebrow"><span>07</span>For publishers</p>
+          <p class="eyebrow"><span>05</span>For publishers</p>
           <h2 id="pub-h">Skip the ad. Teach an&nbsp;AI.</h2>
-          <p class="pub__lead">We plan to let games offer one quick choice in a rewarded ad&nbsp;slot.</p>
+          <p class="pub__lead">Mobile games swap a 30-second rewarded video ad for quick preference choices in the same slot. Plugs into AppLovin MAX, AdMob, LevelPlay, and direct ad&nbsp;networks.</p>
           <dl class="facts">
-            <div><dt>The player</dt><dd>would earn a reward</dd></div>
-            <div><dt>The task</dt><dd>is one comparison</dd></div>
-            <div><dt>The publisher</dt><dd>would earn a payout</dd></div>
+            <div><dt>The player</dt><dd>same reward, no 30s ad</dd></div>
+            <div><dt>The task</dt><dd>about a second per pick</dd></div>
+            <div><dt>The studio</dt><dd>earns more than video ads</dd></div>
           </dl>
-          <a class="btn btn--paper" href="https://github.com/Antony-X/unroll/blob/main/docs/PILOTS.md"><span>Pilot guide</span><i class="btn__tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></i></a>
+          <a class="btn btn--paper" href="mailto:hello@unroll.cc" data-open-inq="publisher"><span>Partner with us</span><i class="btn__tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></i></a>
+          <a class="link pub__more" href="/studios/">What a pilot needs</a>
         </div>
         <div class="capture">
-          <p class="capture__chip"><i aria-hidden="true"></i>Real capture</p>
+          <p class="capture__chip"><i aria-hidden="true"></i>In-game slot</p>
           <div class="capture__phone">
-            <img class="capture__screen" src="assets/screens/game-sheet-crop.webp" width="390" height="394" alt="A real capture of our working demo on a phone: a game pauses, a sheet asks which of two paintings is prettier, the left one is picked in 1.2 seconds, and the player earns 20 coins instead of watching a 30-second ad">
+            <img class="capture__screen" src="assets/screens/game-sheet-crop.webp" width="460" height="480" alt="Mobile game showing an Unroll preference task where a player picks the better armchair in a second instead of watching a 30-second video ad">
           </div>
         </div>
       </div>
     </figure>
     <section class="contrib" id="contributors" aria-labelledby="contrib-h">
       <div class="contrib__say">
-        <p class="eyebrow contrib__k">Taste fingerprints</p>
-        <h3 class="contrib__h" id="contrib-h">Whose taste should a model learn?</h3>
+        <p class="eyebrow contrib__k">Player fingerprints</p>
+        <h3 class="contrib__h" id="contrib-h">Route pairs to the exact people you&nbsp;need.</h3>
       </div>
-      <p class="contrib__lead">Can a few choices help labs find people with similar preferences? <a href="https://github.com/Antony-X/unroll/tree/main/research/fingerprint">Read the taste fingerprint study</a>.</p>
+      <p class="contrib__lead">Basic ad targeting stops at broad demographics and interests. Unroll builds a behavioral embedding for each player from four signals so AI labs target domain strengths and separate conflicting tastes. <a href="/docs/#fingerprinting">Read how routing works</a>.</p>
+
+      <ol class="fp-signals" aria-label="Four player embedding signals">
+        <li class="fp-sig">
+          <span class="fp-sig__n">01</span>
+          <h4 class="fp-sig__t">How they pick</h4>
+          <p class="fp-sig__d">Captures domain strengths like spotting broken 3D geometry, animal anatomy, or clean UI hierarchy.</p>
+        </li>
+        <li class="fp-sig">
+          <span class="fp-sig__n">02</span>
+          <h4 class="fp-sig__t">Hidden checks</h4>
+          <p class="fp-sig__d">Tracks accuracy on hidden ground-truth pairs so teams can require strict reliability floors.</p>
+        </li>
+        <li class="fp-sig">
+          <span class="fp-sig__n">03</span>
+          <h4 class="fp-sig__t">Agreement</h4>
+          <p class="fp-sig__d">Separates mainstream consensus raters from consistent niche taste groups.</p>
+        </li>
+        <li class="fp-sig">
+          <span class="fp-sig__n">04</span>
+          <h4 class="fp-sig__t">Ad network signals</h4>
+          <p class="fp-sig__d">Adds demographic and interest signals already available through mobile ad networks.</p>
+        </li>
+      </ol>
+
+      <div class="fp-proof">
+        <div class="fp-pane fp-pane--split">
+          <div class="fp-pane__head">
+            <p class="fp-pane__k">Taste split</p>
+            <p class="fp-pane__cite">Siththaranjan et al., ICLR 2024</p>
+          </div>
+          <h4 class="fp-pane__title">Averaging hides a 5 to 5 tie.</h4>
+          <div class="fp-chairs">
+            <figure class="fp-chair">
+              <div class="fp-chair__img fp-chair__img--soft"><img src="assets/examples/chair3d_soft.webp" width="640" height="640" alt="3D wooden dining chair in soft warm daylight"></div>
+              <figcaption><b>A</b><span>Soft light</span></figcaption>
+            </figure>
+            <figure class="fp-chair">
+              <div class="fp-chair__img fp-chair__img--drama"><img src="assets/examples/chair3d_drama.webp" width="640" height="640" alt="3D wooden dining chair in dramatic high-contrast lighting"></div>
+              <figcaption><b>B</b><span>Dramatic light</span></figcaption>
+            </figure>
+          </div>
+          <div class="fp-bars" aria-label="Taste split comparison">
+            <div class="fp-bar fp-bar--tie">
+              <span class="fp-bar__label">Overall</span>
+              <span class="fp-bar__ratio">5 to 5 tie</span>
+              <div class="fp-bar__track" aria-hidden="true"><span class="fp-bar__a"></span><span class="fp-bar__b"></span></div>
+            </div>
+            <div class="fp-bar fp-bar--a">
+              <span class="fp-bar__label">Group A (Soft light)</span>
+              <span class="fp-bar__ratio">4 to 1</span>
+              <div class="fp-bar__track fp-bar__track--a" aria-hidden="true"><span class="fp-bar__a"></span><span class="fp-bar__b"></span></div>
+            </div>
+            <div class="fp-bar fp-bar--b">
+              <span class="fp-bar__label">Group B (Dramatic light)</span>
+              <span class="fp-bar__ratio">1 to 4</span>
+              <div class="fp-bar__track fp-bar__track--b" aria-hidden="true"><span class="fp-bar__a"></span><span class="fp-bar__b"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fp-pane fp-pane--route" data-fp-tabs>
+          <div class="fp-pane__head">
+            <p class="fp-pane__k">Audience slices</p>
+          </div>
+          <h4 class="fp-pane__title">Target a slice in one parameter.</h4>
+          <div class="fp-tabs" role="tablist" aria-label="Audience slice examples">
+            <button class="fp-tab" type="button" role="tab" id="fp-tab-animals" aria-selected="true" aria-controls="fp-panel-animals" tabindex="0">Animal specialists</button>
+            <button class="fp-tab" type="button" role="tab" id="fp-tab-gamers" aria-selected="false" aria-controls="fp-panel-gamers" tabindex="-1">US gamers · High reliability</button>
+            <button class="fp-tab" type="button" role="tab" id="fp-tab-ui" aria-selected="false" aria-controls="fp-panel-ui" tabindex="-1">Clean UI taste</button>
+          </div>
+
+          <div class="fp-panel" role="tabpanel" id="fp-panel-animals" aria-labelledby="fp-tab-animals">
+            <div class="fp-panel__bar"><span>train.py</span><span>domain slice</span></div>
+<pre class="fp-panel__code"><code>scores = unroll.judge(
+    pairs,
+    ask="Which photo looks natural?",
+    <b>slice="animal_specialists"</b>,
+    min_reliability=0.92,
+)</code></pre>
+            <div class="fp-panel__explain">
+              <p class="fp-panel__desc">Routes animal image pairs to players who reliably catch unnatural fur, gloss, and anatomy artifacts.</p>
+              <p class="fp-panel__meta">Signals: how they pick, hidden check reliability</p>
+            </div>
+          </div>
+
+          <div class="fp-panel" role="tabpanel" id="fp-panel-gamers" aria-labelledby="fp-tab-gamers" hidden>
+            <div class="fp-panel__bar"><span>train.py</span><span>reliability slice</span></div>
+<pre class="fp-panel__code"><code>scores = unroll.judge(
+    pairs,
+    ask="Which lighting feels cleaner?",
+    <b>slice="us_gamers_high_reliability"</b>,
+    min_reliability=0.95,
+)</code></pre>
+            <div class="fp-panel__explain">
+              <p class="fp-panel__desc">Combines US gaming demographics with players who pass strict hidden-check accuracy thresholds.</p>
+              <p class="fp-panel__meta">Signals: ad network demographics, hidden check reliability</p>
+            </div>
+          </div>
+
+          <div class="fp-panel" role="tabpanel" id="fp-panel-ui" aria-labelledby="fp-tab-ui" hidden>
+            <div class="fp-panel__bar"><span>train.py</span><span>taste slice</span></div>
+<pre class="fp-panel__code"><code>scores = unroll.judge(
+    pairs,
+    ask="Which storefront reads clearer?",
+    <b>slice="clean_ui_taste"</b>,
+    split_by_taste=True,
+)</code></pre>
+            <div class="fp-panel__explain">
+              <p class="fp-panel__desc">Targets players clustered around clear typography and layout hierarchy while keeping opposing styles separate.</p>
+              <p class="fp-panel__meta">Signals: how they pick, agreement clusters</p>
+            </div>
+          </div>
+
+          <a class="link fp-doclink" href="/docs/#fingerprinting">See audience routing in SDK docs</a>
+        </div>
+      </div>
     </section>
   </div>
 </section>
@@ -411,17 +453,13 @@ policy.update(pairs, scores)</code></pre>
     </figure>
     <div class="frame close__frame">
       <div class="close__card" data-theme="paper">
-        <div class="close__bar"><span class="close__k"><b>08</b>Your turn</span><a class="close__addr" href="https://github.com/Antony-X/unroll">GitHub / Unroll</a></div>
+        <div class="close__bar"><span class="close__k"><b>06</b>Your turn</span><a class="close__addr" href="mailto:hello@unroll.cc">hello@unroll.cc</a></div>
         <div class="close__body">
           <h2 id="close-h">Put an audience in your next&nbsp;run.</h2>
           <p class="close__line">Human taste isn’t an API. We’re making it&nbsp;one.</p>
           <div class="close__acts">
-            <a class="btn btn--try" href="https://tap.unroll-pitch.workers.dev/" target="_blank" rel="noopener"><span class="btn__label"><b>Try it</b><small>Pick the better painting</small></span><span class="visually-hidden"> (opens the live voting app in a new tab)</span><i class="btn__tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></i></a>
-            <div class="try__qr">
-              <svg class="qr__code" viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="QR code that opens tap.unroll-pitch.workers.dev"><rect class="qr__bg" width="37" height="37"/><path class="qr__fg" d="M4 4h7v1h-7zM12 4h4v1h-4zM17 4h1v1h-1zM19 4h1v1h-1zM22 4h3v1h-3zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h6v1h-6zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM19 6h1v1h-1zM22 6h3v1h-3zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM18 7h4v1h-4zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM13 8h2v1h-2zM16 8h1v1h-1zM18 8h3v1h-3zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h5v1h-5zM23 9h2v1h-2zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h1v1h-1zM14 11h2v1h-2zM20 11h2v1h-2zM24 11h1v1h-1zM4 12h1v1h-1zM6 12h2v1h-2zM9 12h3v1h-3zM14 12h1v1h-1zM17 12h1v1h-1zM20 12h2v1h-2zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h2v1h-2zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM17 13h2v1h-2zM20 13h5v1h-5zM26 13h3v1h-3zM32 13h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM10 14h2v1h-2zM13 14h2v1h-2zM16 14h2v1h-2zM22 14h1v1h-1zM24 14h2v1h-2zM27 14h2v1h-2zM30 14h2v1h-2zM7 15h1v1h-1zM12 15h2v1h-2zM15 15h1v1h-1zM23 15h1v1h-1zM25 15h4v1h-4zM32 15h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM15 16h1v1h-1zM18 16h2v1h-2zM21 16h1v1h-1zM24 16h1v1h-1zM29 16h2v1h-2zM4 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM11 17h3v1h-3zM15 17h2v1h-2zM18 17h6v1h-6zM26 17h2v1h-2zM30 17h3v1h-3zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h3v1h-3zM17 18h1v1h-1zM20 18h6v1h-6zM30 18h3v1h-3zM4 19h1v1h-1zM6 19h1v1h-1zM8 19h2v1h-2zM13 19h2v1h-2zM16 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM24 19h3v1h-3zM28 19h1v1h-1zM31 19h1v1h-1zM6 20h2v1h-2zM9 20h3v1h-3zM13 20h1v1h-1zM15 20h2v1h-2zM18 20h2v1h-2zM22 20h4v1h-4zM28 20h2v1h-2zM31 20h1v1h-1zM5 21h1v1h-1zM7 21h3v1h-3zM11 21h1v1h-1zM13 21h1v1h-1zM16 21h1v1h-1zM18 21h4v1h-4zM25 21h1v1h-1zM27 21h1v1h-1zM29 21h3v1h-3zM4 22h1v1h-1zM6 22h2v1h-2zM9 22h3v1h-3zM13 22h1v1h-1zM17 22h5v1h-5zM25 22h1v1h-1zM27 22h2v1h-2zM30 22h1v1h-1zM6 23h4v1h-4zM11 23h2v1h-2zM14 23h2v1h-2zM17 23h3v1h-3zM21 23h2v1h-2zM26 23h2v1h-2zM30 23h1v1h-1zM5 24h2v1h-2zM8 24h4v1h-4zM14 24h1v1h-1zM16 24h3v1h-3zM21 24h2v1h-2zM24 24h7v1h-7zM12 25h2v1h-2zM16 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h5v1h-5zM4 26h7v1h-7zM12 26h3v1h-3zM18 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h2v1h-2zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h9v1h-9zM24 27h1v1h-1zM28 27h2v1h-2zM32 27h1v1h-1zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM13 28h4v1h-4zM19 28h3v1h-3zM24 28h5v1h-5zM30 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h4v1h-4zM19 29h2v1h-2zM24 29h2v1h-2zM27 29h3v1h-3zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h1v1h-1zM17 30h1v1h-1zM21 30h1v1h-1zM24 30h1v1h-1zM27 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h5v1h-5zM19 31h2v1h-2zM24 31h1v1h-1zM26 31h1v1h-1zM28 31h2v1h-2zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h1v1h-1zM14 32h3v1h-3zM18 32h1v1h-1zM22 32h5v1h-5zM29 32h1v1h-1zM31 32h1v1h-1z"/></svg>
-              <p class="try__k">On a phone?<br>Scan to&nbsp;try.</p>
-            </div>
-            <a class="link close__alt" href="https://github.com/Antony-X/unroll/blob/main/docs/SDK.md">Explore the SDK</a>
+            <a class="btn btn--try" href="mailto:hello@unroll.cc" data-open-inq="ai_lab"><span class="btn__label"><b>Get early access</b><small>Work with our team</small></span><i class="btn__tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></i></a>
+            <a class="link close__alt" href="/docs/">Read SDK docs</a>
           </div>
         </div>
       </div>
@@ -438,37 +476,41 @@ policy.update(pairs, scores)</code></pre>
       <div class="foot__col">
         <h3 class="foot__h">Product</h3>
         <ul>
+          <li><a href="#why">The problem</a></li>
           <li><a href="#how">How it works</a></li>
-          <li><a href="#live">Live scores</a></li>
           <li><a href="#quality">Quality checks</a></li>
           <li><a href="#uses">Use cases</a></li>
-          <li><a href="#proof">Before and after</a></li>
+          <li><a href="#publishers">For publishers</a></li>
         </ul>
       </div>
       <div class="foot__col">
         <h3 class="foot__h">Start</h3>
         <ul>
-          <li><a href="https://github.com/Antony-X/unroll/blob/main/docs/SDK.md">SDK docs</a></li>
-          <li><a href="https://github.com/Antony-X/unroll/blob/main/docs/PILOTS.md">Pilot guide</a></li>
-          <li><a href="#publishers">The ad-slot task</a></li>
-          <li><a href="#contributors">Contributors</a></li>
-          <li><a href="https://github.com/Antony-X/unroll">GitHub</a></li>
+          <li><a href="mailto:hello@unroll.cc" data-open-inq="ai_lab">Get early access</a></li>
+          <li><a href="/studios/">For game studios</a></li>
+          <li><a href="/guides/">Studio guides</a></li>
+          <li><a href="mailto:hello@unroll.cc" data-open-inq="publisher">Partner as a studio</a></li>
+          <li><a href="#contributors">Player fingerprints</a></li>
+          <li><a href="mailto:hello@unroll.cc">hello@unroll.cc</a></li>
         </ul>
       </div>
       <div class="foot__col">
         <h3 class="foot__h">Developers</h3>
         <ul>
-          <li><a href="https://github.com/Antony-X/unroll#readme">Documentation</a></li>
-          <li><a href="https://github.com/Antony-X/unroll/blob/main/docs/API.md">HTTP API</a></li>
-          <li><a href="https://github.com/Antony-X/unroll/blob/main/docs/SDK.md">Python SDK</a></li>
-          <li><a href="https://github.com/Antony-X/unroll/blob/main/docs/PILOTS.md">Pilot guide</a></li>
-          <li><a href="https://github.com/Antony-X/unroll/releases">Releases</a></li>
+          <li><a href="/docs/">SDK documentation</a></li>
+          <li><a href="/docs/#quickstart">Python quickstart</a></li>
+          <li><a href="/docs/#api">HTTP API (v1)</a></li>
+          <li><a href="/docs/#fingerprinting">Audience routing</a></li>
+          <li><a href="/docs/#errors">Errors &amp; limits</a></li>
         </ul>
       </div>
     </nav>
     <div class="foot__sign">
       <p class="foot__tag">Live RL from human&nbsp;feedback.</p>
-      <a class="link" href="https://brief.unroll-pitch.workers.dev/">View the pitch deck</a>
+      <div class="foot__sign-acts">
+        <a class="link" href="mailto:hello@unroll.cc" data-open-inq="ai_lab">Get early access</a>
+        <a class="foot__sign-email" href="mailto:hello@unroll.cc">hello@unroll.cc</a>
+      </div>
     </div>
     <a class="foot__mark" href="#top" aria-label="Unroll, back to top">
       <svg viewBox="-6 -33 229.4 78.8" aria-hidden="true">
@@ -486,21 +528,74 @@ policy.update(pairs, scores)</code></pre>
       </svg>
     </a>
     <div class="foot__base">
-      <p class="foot__legal"><span>© 2026 Unroll</span><a href="https://github.com/Antony-X/unroll/blob/main/LICENSE">License</a></p>
+      <p class="foot__legal"><span>© 2026 Unroll</span><a href="#privacy" data-open-legal="privacy">Privacy</a><a href="#terms" data-open-legal="terms">Terms</a><a href="mailto:hello@unroll.cc">hello@unroll.cc</a></p>
       <span class="foot__acts">
-        <a class="foot__act foot__act--main" href="https://github.com/Antony-X/unroll/blob/main/docs/SDK.md">Explore the SDK<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
+        <a class="foot__act foot__act--main" href="mailto:hello@unroll.cc" data-open-inq="ai_lab">Get early access<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
         <a class="foot__act" href="#top">Back to top<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M4 7.5l4-4 4 4"/></svg></a>
       </span>
-      <p class="foot__credits" data-credits>Prints by P.&nbsp;A.&nbsp;Martini, W.&nbsp;Hollar, H.&nbsp;Daumier, W.&nbsp;Hogarth and T.&nbsp;Rowlandson, public domain, recoloured by us. The flower pairs are archived renders from our two training checkpoints.</p>
+      <p class="foot__credits" data-credits>Prints by P.&nbsp;A.&nbsp;Martini, W.&nbsp;Hollar, H.&nbsp;Daumier, W.&nbsp;Hogarth and T.&nbsp;Rowlandson, public domain, recoloured by us.</p>
     </div>
   </div>
 </footer>
 
+<dialog class="inq" id="inq-dialog" data-theme="paper" aria-labelledby="inq-h">
+  <div class="inq__bar">
+    <span>Direct to founders</span>
+    <button class="inq__close" type="button" data-inq-close>Close</button>
+  </div>
+  <div class="inq__body">
+    <h2 class="inq__h" id="inq-h">Work with Unroll.</h2>
+    <p class="inq__sub">Send a note below or email <a href="mailto:hello@unroll.cc">hello@unroll.cc</a> directly.</p>
+    <div class="inq__tracks" role="group" aria-label="Inquiry type">
+      <button class="inq__track is-on" type="button" data-inq-track="ai_lab">AI lab / model team</button>
+      <button class="inq__track" type="button" data-inq-track="publisher">Game studio / ad network</button>
+      <button class="inq__track" type="button" data-inq-track="general">General</button>
+    </div>
+    <form id="inq-form" novalidate>
+      <input type="hidden" name="track" value="ai_lab" data-inq-track-val>
+      <div class="inq__hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      <div class="inq__row">
+        <div class="inq__field">
+          <label for="inq-name">Name</label>
+          <input id="inq-name" name="name" type="text" required autocomplete="name" placeholder="Your name">
+        </div>
+        <div class="inq__field">
+          <label for="inq-email">Work email</label>
+          <input id="inq-email" name="email" type="email" required autocomplete="email" placeholder="you@company.ai">
+        </div>
+      </div>
+      <div class="inq__field">
+        <label for="inq-company" data-inq-company-label>AI lab or company</label>
+        <input id="inq-company" name="company" type="text" autocomplete="organization" placeholder="Company or research team">
+      </div>
+      <div class="inq__field">
+        <label for="inq-details" data-inq-details-label>What model are you training or evaluating?</label>
+        <textarea id="inq-details" name="details" required placeholder="Share your modality (image, 3D, video, UI, voice), approximate volume, or timeline."></textarea>
+      </div>
+      <div class="inq__foot">
+        <button class="inq__submit" type="submit" data-inq-submit>Send message</button>
+        <span class="inq__note">Replies from hello@unroll.cc</span>
+      </div>
+      <div class="inq__msg" role="status" aria-live="polite" data-inq-msg></div>
+    </form>
+  </div>
+</dialog>
 
+<dialog class="inq" id="legal-dialog" data-theme="paper" aria-labelledby="legal-h">
+  <div class="inq__bar">
+    <span data-legal-k>Legal</span>
+    <button class="inq__close" type="button" data-legal-close>Close</button>
+  </div>
+  <div class="inq__body">
+    <h2 class="inq__h" id="legal-h">Privacy</h2>
+    <div data-legal-body></div>
+  </div>
+</dialog>
 
 <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth && i.currentSrc) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
 <script src="site.js"></script>
 <script src="pairs.js"></script>
+<script src="inquiry.js"></script>
 </body>
 </html>

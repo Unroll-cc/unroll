@@ -960,7 +960,7 @@ h1, h2, h3 { font-weight: 400; letter-spacing: var(--tracking-display); }
 .band .why__wait { margin-top: var(--space-lg); max-width: 30ch; padding-left: var(--space-md); border-left: 2px solid var(--color-accent); font-size: var(--text-md); line-height: 1.5; color: var(--color-ink); }
 .why__wait b { font-weight: 600; }
 
-/* Items 1, 2, 8 (06): before and after, on the paintings' own paper; the try button with the QR beside it. */
+/* Items 1, 2, 8 (06): before and after, on the pictures' own paper; the try button with the QR beside it. */
 .proof .head { margin-bottom: var(--space-xl); }
 .try { grid-column: 8 / -1; justify-self: end; display: flex; align-items: center; gap: var(--space-lg); }
 .try__qr { display: flex; align-items: center; gap: var(--space-sm); }
@@ -973,7 +973,7 @@ h1, h2, h3 { font-weight: 400; letter-spacing: var(--tracking-display); }
 .sheet__bar .mock { display: inline-flex; align-items: center; gap: 7px; font: 400 0.6875rem/1 var(--font-outlier); letter-spacing: 0.06em; text-transform: lowercase; color: var(--color-muted); }
 .sheet__bar .mock::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.7; }
 
-/* The paintings carry their own paper, rgb(246, 239, 225) = #F6EFE1, the band's background: no tile, border or mat. */
+/* The pictures carry their own paper, rgb(246, 239, 225) = #F6EFE1, the band's background: no tile, border or mat. */
 .ba { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); padding: var(--space-lg) var(--gutter) var(--space-xl); background: var(--ink-sheet); }
 .ba__pair { display: contents; }
 .ba__img { display: block; width: 100%; height: auto; aspect-ratio: 1; background: var(--ink-sheet); }

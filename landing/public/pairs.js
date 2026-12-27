@@ -69,6 +69,7 @@
 
   cards.forEach((card) => {
     card.addEventListener('pointerenter', (ev) => {
+      card.dataset.enteredAt = String(performance.now());
       if (ev.pointerType !== 'mouse') return;
       clearTimeout(hoverTimer);
       // A short rest before the call follows, so sweeping across the grid does not set off every card.
@@ -79,7 +80,11 @@
       clearTimeout(hoverTimer);
       if (hovered === card) { hovered = null; hoverTimer = setTimeout(follow, 120); }
     });
-    card.addEventListener('focusin', () => { focused = card; follow(); });
+    card.addEventListener('focusin', () => {
+      if (!card.dataset.enteredAt) card.dataset.enteredAt = String(performance.now());
+      focused = card;
+      follow();
+    });
     card.addEventListener('focusout', (ev) => {
       if (card.contains(ev.relatedTarget)) return;
       if (focused === card) { focused = null; follow(); }
@@ -109,18 +114,42 @@
         const on = o === opt;
         o.classList.toggle('is-on', on);
         o.setAttribute('aria-pressed', String(on));
-
       });
       card.classList.add('is-voted');
 
-      say.textContent = 'You picked ' + side.toUpperCase() + '.';
-      if (!same) {
-        plus.textContent = first ? '+1 vote' : 'Vote moved';
-        restart(plus, 'is-go');
+      const checkKind = opt.dataset.check;
+      if (checkKind === 'fail') {
+        card.classList.remove('is-check-pass');
+        card.classList.add('is-check-fail');
+        say.textContent = 'Failed check · session discarded';
+        if (!same) {
+          plus.textContent = 'Check failed';
+          restart(plus, 'is-go');
+        }
+        if (hint) hint.textContent = 'Check caught it. Try the intact chair.';
+      } else if (checkKind === 'pass') {
+        card.classList.remove('is-check-fail');
+        card.classList.add('is-check-pass');
+        say.textContent = 'Passed check · reliability +1';
+        if (!same) {
+          plus.textContent = 'Reliability +1';
+          restart(plus, 'is-go');
+        }
+        if (hint) hint.textContent = 'Check passed. Try another pair.';
+      } else {
+        const entered = Number(card.dataset.enteredAt || 0);
+        const rawSec = entered ? (performance.now() - entered) / 1000 : 0.9;
+        const sec = (rawSec >= 0.4 && rawSec <= 2.9 ? rawSec : 0.9).toFixed(1);
+        say.textContent = `Picked ${side.toUpperCase()} · ${sec}s · streamed to run`;
+        if (!same) {
+          plus.textContent = first ? '+1 pick' : 'Pick moved';
+          restart(plus, 'is-go');
+        }
+        if (hint) hint.textContent = 'Now try another pair.';
       }
+
       if (!reduced) restart(check, 'is-pop');
       lastVoted = card;
-      if (hint) hint.textContent = 'Now try another pair.';
       follow();
     }));
   });
@@ -140,4 +169,35 @@
     });
   }, { threshold: 0.2 });
   io.observe(section);
+})();
+
+/* ---------- Player Fingerprints: interactive audience slice tabs ---------- */
+(() => {
+  const root = document.querySelector('[data-fp-tabs]');
+  if (!root) return;
+  const tabs = [...root.querySelectorAll('[role="tab"]')];
+  const panels = [...root.querySelectorAll('[role="tabpanel"]')];
+  if (!tabs.length || !panels.length) return;
+
+  function select(idx, moveFocus) {
+    tabs.forEach((tab, i) => {
+      const active = i === idx;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      const panelId = tab.getAttribute('aria-controls');
+      const panel = panelId && document.getElementById(panelId);
+      if (panel) panel.hidden = !active;
+    });
+    if (moveFocus) tabs[idx].focus();
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(i, false));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); select((i + 1) % tabs.length, true); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); select((i - 1 + tabs.length) % tabs.length, true); }
+      else if (e.key === 'Home') { e.preventDefault(); select(0, true); }
+      else if (e.key === 'End') { e.preventDefault(); select(tabs.length - 1, true); }
+    });
+  });
 })();

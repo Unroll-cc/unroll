@@ -1,0 +1,69 @@
+/* The studio page and the guides. Loaded after site.css, inquiry.css and docs/docs.css; generated pages come from landing/pages/build.py. */
+
+.pg { padding-block: clamp(2.25rem, 4.5vw, 4rem) clamp(4rem, 7vw, 6rem); }
+.pg h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2.35rem, 4.6vw, 4rem); line-height: 1.04; font-weight: 400; letter-spacing: -0.015em; text-wrap: balance; color: var(--color-ink); }
+.pg .lead { margin: 1.5rem 0 0; max-width: 58ch; font-size: clamp(1.0625rem, 0.35vw + 0.98rem, 1.25rem); line-height: 1.55; color: var(--color-ink-2); }
+.pg-acts { margin-top: 1.75rem; }
+
+/* studio page: the words, and the task itself beside them */
+.pg-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+.pg-task { padding: clamp(1.25rem, 2.4vw, 2.25rem); background: var(--ink-deep); color: var(--ink-paper); }
+.pg-task__q { margin: 0 0 1.25rem; font-family: var(--font-display); font-size: clamp(1.5rem, 2.2vw, 2.1rem); line-height: 1.15; text-align: center; color: inherit; }
+.pg-task__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.pg-task__pair button { position: relative; display: block; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; }
+.pg-task__pair img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.pg-task__pair button::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 0 var(--ink-lilac-hex); transition: box-shadow var(--dur-micro) var(--ease-out); pointer-events: none; }
+.pg-task__pair button:hover::after { box-shadow: inset 0 0 0 3px var(--ink-lilac-hex); }
+.pg-task__pair button[aria-pressed="true"]::after { box-shadow: inset 0 0 0 6px var(--ink-lilac-hex); }
+.pg-task__pair button:focus-visible { outline: 2px solid var(--ink-paper); outline-offset: 3px; }
+.pg-task__say { margin: 1.1rem 0 0; min-height: 1.5em; font-size: 1rem; line-height: 1.5; text-align: center; color: var(--ink-paper); }
+
+/* guides: head, one print, then a single column of text */
+.pg-by { margin: 1.25rem 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--color-muted); }
+.pg-head h1 { max-width: 20ch; }
+.pg-art { display: block; width: 100%; height: clamp(11rem, 24vw, 21rem); margin-top: clamp(2rem, 4vw, 3rem); object-fit: cover; object-position: 50% 45%; }
+.pg-body { max-width: 56rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+.doc-sec > .doc-list:last-child, .doc-sec > div > .doc-list:last-child { margin-bottom: 0; }
+.pg--guide .pg-body, .pg--guide .pg-head { margin-inline: auto; max-width: 52rem; }
+.pg-body .doc-sec p, .pg-body .doc-list li, .pg-steps li { font-size: 1.0625rem; }
+
+.pg-steps { margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 0.75rem; max-width: 68ch; }
+.pg-steps li { counter-increment: step; position: relative; padding-left: 2rem; line-height: 1.6; color: var(--color-ink-2); }
+.pg-steps li::before { content: counter(step); position: absolute; left: 0; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.35; color: var(--color-accent); }
+
+.pg-table { width: 100%; margin: 1.25rem 0 1.5rem; border-collapse: collapse; font-size: 0.975rem; line-height: 1.5; }
+.pg-table th, .pg-table td { padding: 0.8rem 1.25rem 0.8rem 0; text-align: left; vertical-align: top; border-bottom: var(--rule-hair) solid var(--color-rule); color: var(--color-ink-2); }
+.pg-table thead th { font-weight: 600; font-size: 0.875rem; color: var(--color-muted); border-bottom-color: var(--color-rule-strong); }
+.pg-table tbody th { font-weight: 600; color: var(--color-ink); }
+.pg-table--two th, .pg-table--two td { width: 50%; }
+
+.pg-links { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; }
+.pg-links a { display: inline-block; padding-block: 0.5rem; font-size: 1.0625rem; line-height: 1.45; }
+.pg-links--src a { font-size: 0.95rem; padding-block: 0.35rem; }
+
+.pg-index { margin: clamp(2rem, 4vw, 3rem) 0 0; padding: 0; list-style: none; border-top: var(--rule-hair) solid var(--color-rule-strong); }
+.pg-index a { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0.5rem 2rem; align-items: baseline; padding: 1.6rem 0; border-bottom: var(--rule-hair) solid var(--color-rule); color: var(--color-ink); text-decoration: none; }
+.pg-index strong { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.4rem, 2.2vw, 2rem); line-height: 1.15; text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+.pg-index span { font-size: 1rem; line-height: 1.5; color: var(--color-ink-2); }
+.pg-index a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* studio page on a wide screen: the question on the left, the answer on the right */
+@media (min-width: 56.01rem) {
+  .pg-body--split { max-width: none; }
+  .pg-body--split .doc-sec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(2rem, 5vw, 5rem); }
+  .pg-body--split .doc-sec:first-child { padding-top: 2.75rem; border-top: var(--rule-hair) solid var(--color-rule); }
+}
+
+@media (max-width: 56rem) {
+  .pg-hero { grid-template-columns: minmax(0, 1fr); }
+  .pg-index a { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* On a phone a wide table turns into one block per row, so nothing scrolls sideways. */
+@media (max-width: 40rem) {
+  .pg-table:not(.pg-table--two) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pg-table:not(.pg-table--two) tbody tr { display: block; padding: 1rem 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+  .pg-table:not(.pg-table--two) tbody th, .pg-table:not(.pg-table--two) tbody td { display: block; padding: 0.2rem 0; border: 0; }
+  .pg-table:not(.pg-table--two) tbody th { font-size: 1.0625rem; }
+  .pg-table:not(.pg-table--two) tbody td::before { content: attr(data-h); display: block; margin-top: 0.4rem; font-size: 0.8125rem; font-weight: 600; color: var(--color-muted); }
+}
