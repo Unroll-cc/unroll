@@ -14,14 +14,13 @@ We plan to reach players through mobile games. Picture a player earning an extra
 
 [**See the demo**](https://tap.unroll-pitch.workers.dev/) &nbsp;·&nbsp;
 [**Landing page**](https://landing.unroll-pitch.workers.dev) &nbsp;·&nbsp;
-[**Pitch deck**](https://brief.unroll-pitch.workers.dev) &nbsp;·&nbsp;
-[**Model on Hugging Face**](https://huggingface.co/Antony-X/unroll-flower-painter)
+[**Pitch deck**](https://brief.unroll-pitch.workers.dev)
 
 <br>
 
-<a href="https://tap.unroll-pitch.workers.dev"><img src="docs/tap-demo.png" width="300" alt="The Unroll voting app on a phone: two watercolour sunflowers painted by our model under the question Which is better?"></a>
+<a href="https://tap.unroll-pitch.workers.dev"><img src="docs/vote-page.png" width="300" alt="The Unroll voting page on a phone: two pictures of the same armchair under the question Which looks better?"></a>
 
-<sub>Try the vote we plan to offer players in a rewarded ad. This demo uses paintings from our training run. Tap the one you prefer.</sub>
+<sub>Try the vote we plan to offer players in a rewarded ad. Tap the one you prefer.</sub>
 
 </div>
 
@@ -31,17 +30,16 @@ We plan to reach players through mobile games. Picture a player earning an extra
 
 A lab comparing two image edits can invite its intended users to a private panel and stream their choices back through the SDK. It can give a second panel the same pairs and compare where the two audiences agree. [Private panels and cohort reports](docs/PILOTS.md)
 
-The flower demo checks vote quality separately from taste. Occasionally it pairs a painting with a broken render. If a browser fails a check, the demo excludes its votes from the session scores. It also keeps a record of distinct checks across sessions. A preference for an unusual painting carries no penalty. [Voting and calibration code](tap_app/worker/)
+The voting demo checks vote quality separately from taste. Some of its pairs have a known answer, because one of the two pictures is plainly broken. If a browser fails a check, the demo excludes its votes from the session scores. It also keeps a record of distinct checks across sessions. A preference for an unusual picture carries no penalty. [Voting and calibration code](tap_app/worker/)
 
 **Taste fingerprints.** Can ten choices help predict a person's eleventh? In the SUSHI food-preference survey, a model that learned a short profile for each respondent predicted 72.9% of held-out choices when the items could recur, versus 66.5% for one population ranking. A simpler per-item model reached 78.3%. On items absent from that person's ten choices, the fingerprint reached 66.9% versus 66.3%. Labs can invite a panel today. Using taste profiles to recruit a panel for new AI outputs is a research goal. [Experiment, baselines and all three splits](research/fingerprint/)
 
 ![The model makes several attempts. Voters compare two at a time. The votes rank the attempts. The model trains on the preferred attempts, then a separate check keeps or rolls back the update before the next round.](docs/how-it-works.svg)
 
-## Built at HackDays 2026
+## What's in this repo
 
 - **Voting app.** Pick between two AI outputs and see your vote count. Hidden check pairs help flag careless taps. The hosted app counts demo votes. [App code](tap_app/)
-- **Landing page.** The public website has an interactive preview and original paintings from the training run. [Website source](landing/)
-- **Training prototype.** Our four-person HackDays team built a training loop for a 9B model that paints watercolour flowers by writing code. Across the full run, first-try valid renders went from **0 of 16** held-out flowers for the base model to **16 of 16** for the published adapter. AI judges ranked the practice rounds. Live human choices supplied the final update. [Training code](pipeline/) · [Run report](run/REPORT_numbers.md) · [Published model adapter](https://huggingface.co/Antony-X/unroll-flower-painter)
+- **Landing page.** The public website has an interactive preview. [Website source](landing/)
 - **SDK and API.** `unroll.judge(pairs, ask=...)` sends pairs of your model's tries to people and streams their votes back while your code runs, through a local server or the hosted API. [SDK](docs/SDK.md) · [HTTP API](docs/API.md)
 
 ## Python SDK and HTTP API
@@ -59,9 +57,9 @@ unroll serve                      # local server + phone vote page on your Wi-Fi
 from pathlib import Path
 import unroll
 
-img = Path("run/rounds/demo/img")
-job = unroll.judge([(img / "train12_p0.png", img / "train12_p1.png")],
-                   ask="Which painting do you prefer?", votes_per_pair=3)
+img = Path("examples/images")
+job = unroll.judge([(img / "armchair_natural.webp", img / "armchair_glossy.webp")],
+                   ask="Which looks better?", votes_per_pair=3)
 print(job.vote_url)                               # open on a phone, or share
 for vote in job.stream(timeout=600):              # votes as people cast them
     print(vote.pair_id, vote.choice)
@@ -87,33 +85,23 @@ customers yet.
 - `python -m unittest discover -s tests -t . -v` runs the tests; `examples/` has a quickstart and a toy live
   training loop that learns from real votes
 
-## Run the voting demo locally
+## Try it as a player would
 
-From the repo root, start the local voting demo from the HackDays run. It runs on Python’s standard library.
-
-```bash
-python pipeline/tap_server.py --round demo --host 127.0.0.1 --port 8790
-```
-
-Open [the local demo](http://127.0.0.1:8790) and pick a painting. In a second terminal at the repo root, read the vote count and the current leader for each prompt.
+A pretend game with one button. Tap it, answer 4 questions, and the game gives you an extra life. Run each command in
+its own terminal from the repo root, then open the address the second one prints on a phone on the same Wi-Fi.
 
 ```bash
-python examples/client_quickstart.py http://127.0.0.1:8790
+unroll serve
+python examples/game_button.py
 ```
 
-Run the client’s end-to-end tests with `python -m unittest tests.test_client_e2e -v`. See the [training notes](pipeline/README.md) for the original run’s setup and inputs.
+A real game opens the same page. [How a game opens it and learns that the player finished](docs/API.md#inside-a-game)
 
 ## Research evidence
 
 We report **25,000 completed human votes across all Unroll projects** as of November 29, 2026. The underlying vote export hasn’t been verified.
 
-The recovered HackDays archive includes the 282 starter sketches, de-identified training and blind votes,
-intermediate adapters, rendered paintings and judge records. Six sketches exceeded the token limit, leaving
-276 for training. One voter supplied the flower model’s final human-feedback round and preferred the updated model on 9 of 14 blind dev choices
-with one skip. Across 16 held-out flowers, the archived comparison favored the preceding model on nine and the updated model on five, with two ties.
-[Flower training log](run/REPORT_numbers.md#5-peoples-round) · [Compare the paintings blind on all 16 prompts](https://antony-x.github.io/unroll/flowers.html) · [Inspect the records and reproduce the counts](run/data/) · [Download the artifacts](https://github.com/Antony-X/unroll/releases/tag/hackdays-run-v1)
-
-A separate benchmark uses preference rankings from 5,000 public survey respondents to measure how panel size
+A benchmark uses preference rankings from 5,000 public survey respondents to measure how panel size
 and audience selection affect preference estimates. Pilot operators can run the cohort report to measure vote arrival, participation
 and completion. [Benchmark and results](research/) · [Pilot protocol](docs/PILOTS.md)
 

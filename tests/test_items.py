@@ -5,13 +5,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests._support import DEMO_IMG, wav_tone
+from tests._support import TEST_IMG, wav_tone
 
 import unroll
 from unroll._media import compatible, normalize_mime, sniff
 from unroll.items import RawItem, as_item
 
-PNG = DEMO_IMG / "train12_p0.png"
+PNG = TEST_IMG / "square.png"
 
 
 class AsItem(unittest.TestCase):

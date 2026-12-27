@@ -115,7 +115,7 @@
   }
   function makePair(pid) {
     const p = set.pairs[pid];
-    const sides = seeded(me.id + ":" + pid)() < 0.5 ? ["a", "b"] : ["b", "a"];   // which painting is on the left
+    const sides = seeded(me.id + ":" + pid)() < 0.5 ? ["a", "b"] : ["b", "a"];   // which picture is on the left
     const item = (s) => ({ id: pid + s, src: p[s], flower: p.flower });
     const pair = { pid, flower: p.flower, kind: "pair", a: item(sides[0]), b: item(sides[1]) };
     pair.ready = Promise.all([pair.a, pair.b].map((it) => new Promise((ok) => {

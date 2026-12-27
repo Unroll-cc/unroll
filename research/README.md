@@ -1,6 +1,6 @@
 # How much does the audience matter?
 
-We used a public survey with 5,000 respondents to test how accurately a small panel estimates a larger audience's preference shares. The survey asked people to rank the same ten sushi items. It provides a comparison population that the one-person Unroll flower run lacks. [Kamishima, KDD 2003 and SUSHI data](https://www.kamishima.net/sushi/)
+We used a public survey with 5,000 respondents to test how accurately a small panel estimates a larger audience's preference shares. The survey asked people to rank the same ten sushi items. [Kamishima, KDD 2003 and SUSHI data](https://www.kamishima.net/sushi/)
 
 **Mean absolute error in percentage points against held-out Eastern Japan respondents**
 

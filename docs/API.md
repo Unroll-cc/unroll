@@ -28,7 +28,8 @@ The planned source of raters, ad slots in mobile games, is not live, and there a
 - [Hosted limits](#hosted-limits)
 
 Every example below was run with curl against the hosted API on 2026-11-28, in one session on one job, and its output
-is pasted unedited (`python -m json.tool` only indents it). The votes were cast by a test rater named
+is pasted as it came (`python -m json.tool` only indents it), with one change: the uploaded picture was later swapped
+for `armchair_natural.webp`, so its type, size and checksum are that file's. The votes were cast by a test rater named
 `test-rater-docs`, and the job was deleted at the end. The same commands work against a local server, which needs no key
 when you run them on its computer. The examples use bash syntax and two variables:
 
@@ -247,18 +248,18 @@ Upload one file to a job, to use in pairs by its `media_id`. Key needed (hosted)
 ```
 $ curl -s -X POST $BASE/v1/jobs/$JOB/media \
   -H "Authorization: Bearer $UNROLL_API_KEY" \
-  -H "Content-Type: image/png" \
-  --data-binary @run/rounds/demo/img/train12_p0.png | python -m json.tool
+  -H "Content-Type: image/webp" \
+  --data-binary @examples/images/armchair_natural.webp | python -m json.tool
 {
     "media_id": "m_ejfy4bsid3x3suev",
     "type": "image",
-    "mime": "image/png",
-    "bytes": 55935,
-    "sha256": "2ce1cb357cc0cd7bbf158c9c13aa9231a48e8da5b02f89ab3ec6c02616c56428"
+    "mime": "image/webp",
+    "bytes": 18096,
+    "sha256": "ac810932bbb391114b70555dbac49370144089e0995d923957b8ad517a679b11"
 }
 ```
 
-The second painting, `train12_p1.png`, was uploaded the same way and got `m_vjkckzxih3y2bbj5`:
+The second picture, `armchair_glossy.webp`, was uploaded the same way and got `m_vjkckzxih3y2bbj5`:
 
 ```bash
 M1=m_ejfy4bsid3x3suev
@@ -275,8 +276,8 @@ Add up to 500 pairs to a job. Key needed (hosted). Body: `{"pairs": [...]}`. Pai
 $ curl -s -X POST $BASE/v1/jobs/$JOB/pairs \
   -H "Authorization: Bearer $UNROLL_API_KEY" \
   -H "Content-Type: application/json" \
-  -d "{\"pairs\": [{\"id\": \"painting\", \"a\": {\"type\": \"image\", \"media_id\": \"$M1\"},
-                                     \"b\": {\"type\": \"image\", \"media_id\": \"$M2\"}}]}"
+  -d "{\"pairs\": [{\"id\": \"chair\", \"a\": {\"type\": \"image\", \"media_id\": \"$M1\"},
+                                  \"b\": {\"type\": \"image\", \"media_id\": \"$M2\"}}]}"
 {"added":1,"unchanged":0,"pairs_total":2}
 ```
 
@@ -316,7 +317,7 @@ $ curl -s "$BASE/v1/jobs/$JOB?include=pairs" -H "Authorization: Bearer $UNROLL_A
             "metadata": {}
         },
         {
-            "id": "painting",
+            "id": "chair",
             "a": {
                 "type": "image",
                 "media_id": "m_ejfy4bsid3x3suev",
@@ -339,8 +340,8 @@ The bytes of an uploaded file, with its type. No key: the vote page loads files 
 `Content-Security-Policy: default-src 'none'; sandbox` and `X-Content-Type-Options: nosniff`.
 
 ```
-$ curl -s -o painting.png -w "%{http_code} %{content_type} %{size_download} bytes\n" $BASE/v1/jobs/$JOB/media/$M1
-200 image/png 55935 bytes
+$ curl -s -o chair.webp -w "%{http_code} %{content_type} %{size_download} bytes\n" $BASE/v1/jobs/$JOB/media/$M1
+200 image/webp 18096 bytes
 ```
 
 ## `GET /v1/jobs`
@@ -476,7 +477,7 @@ Before this example, a second vote was cast on the other pair:
 
 ```bash
 curl -s -X POST "$BASE/v1/jobs/$JOB/votes" -H "Content-Type: application/json" \
-  -d '{"pair_id": "painting", "choice": "b", "rater": "test-rater-docs", "first": "a"}' > /dev/null
+  -d '{"pair_id": "chair", "choice": "b", "rater": "test-rater-docs", "first": "a"}' > /dev/null
 ```
 
 ```
@@ -489,7 +490,7 @@ data: {"seq":1,"pair_id":"greeting","choice":"a","rater":"test-rater-docs","ms":
 
 id: 2
 event: vote
-data: {"seq":2,"pair_id":"painting","choice":"b","rater":"test-rater-docs","ms":null,"first":"a","at":"2026-11-28T21:56:57.135Z"}
+data: {"seq":2,"pair_id":"chair","choice":"b","rater":"test-rater-docs","ms":null,"first":"a","at":"2026-11-28T21:56:57.135Z"}
 
 event: complete
 data: {"votes_total":2}
@@ -530,7 +531,7 @@ $ curl -s $BASE/v1/jobs/$JOB/results -H "Authorization: Bearer $UNROLL_API_KEY" 
             "metadata": {}
         },
         {
-            "id": "painting",
+            "id": "chair",
             "votes_a": 0,
             "votes_b": 1,
             "votes": 1,
@@ -578,6 +579,43 @@ X-Robots-Tag: noindex, nofollow
 ```
 
 (This ran before the job was deleted, right after the file download above.)
+
+### Inside a game
+
+Add `?questions=4` to a vote link and the page asks 4 questions, shows "Finished", and tells the app that opened it.
+Any whole number from 1 works; without it the page has no limit. "Can't decide" brings another question and does not
+count.
+
+The page sends one message to whatever opened it: an iOS app that shows it in a `WKWebView` with a message handler
+named `unroll`, or a web page that opened it with `window.open`.
+
+```json
+{"source": "unroll", "status": "finished", "answered": 4}
+```
+
+| `status` | What it means | What the game should do |
+|---|---|---|
+| `finished` | The player is done. `answered` is lower than the number you asked for if the job ran out of pairs. | Give the reward and close the page |
+| `unavailable` | There was nothing to ask, the job has ended, or the network failed | Close the page and offer something else, such as a video ad |
+
+In Swift (not yet run on a device):
+
+```swift
+let config = WKWebViewConfiguration()
+config.userContentController.add(self, name: "unroll")      // self: a WKScriptMessageHandler
+let page = WKWebView(frame: view.bounds, configuration: config)
+page.load(URLRequest(url: URL(string: voteURL + "?questions=4")!))
+
+func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+    let status = (message.body as? [String: Any])?["status"] as? String
+    if status == "finished" { giveReward() }
+    closePage()
+}
+```
+
+The message comes from the player's device, so treat it as a convenience for the game, never as proof for a payout. The
+votes themselves are in the job's [results](#get-v1jobsidresults). `examples/game_button.py` runs the whole flow in a
+browser.
 
 The local server also serves a lab page at `/` with every job's vote link and QR code (hosted: a short page about
 the API).

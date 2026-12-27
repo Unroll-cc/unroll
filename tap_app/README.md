@@ -1,14 +1,13 @@
 # Tap app
 
-This folder contains a local build of the phone voting app. Voters pick between paintings of the same flower from our
-model. The [hosted demo](https://tap.unroll-pitch.workers.dev) opens with three flower comparisons, followed by illustrations and rotating 3D objects. The result screen shows how long your round took. Votes there count toward the demo.
-The training round's taps went through the [Python vote server](../pipeline/tap_server.py)
-instead (see [the people's round](../pipeline/README.md#the-peoples-round)).
+The demo we showed at HackDays 2026: a local build of the phone voting app. Voters see two pictures and tap the one
+they prefer. The [hosted demo](https://tap.unroll-pitch.workers.dev) also has illustrations and rotating 3D objects.
+The result screen shows how long your round took. Votes there count toward the demo.
 
 - `worker/index.js`: one Cloudflare Worker plus one Durable Object (SQLite). Phones send taps over a WebSocket (a plain
   POST as fallback). Names are made on the server from word lists, so nothing a phone sends can reach a screen.
   Speed limits per phone and per address, a ceiling per session, and batched writes for the tap log.
-- Hidden check pairs: some pairs are a painting against a broken try. A phone that picks the broken one keeps its
+- Hidden check pairs: some pairs are a good picture against a broken one. A phone that picks the broken one keeps its
   taps in the count, but they leave the scores.
 - Persistent calibration stores the first outcome for each browser and distinct check pair. Returning devices retain
   this evidence across sessions and restarts. On upgrade, accepted checks in the active session are backfilled.

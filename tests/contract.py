@@ -20,15 +20,15 @@ import urllib.request
 import uuid
 from typing import Any
 
-from tests._support import DEMO_IMG, wav_tone
+from tests._support import TEST_IMG, wav_tone
 
 import unroll
 from unroll import stats
 from unroll.server import LIMITS
 
 UA = "unroll-tests/" + unroll.__version__
-PNG_A = (DEMO_IMG / "train12_p0.png").read_bytes()
-PNG_B = (DEMO_IMG / "train12_p1.png").read_bytes()
+PNG_A = (TEST_IMG / "square.png").read_bytes()
+PNG_B = (TEST_IMG / "circle.png").read_bytes()
 
 
 class ApiContract:

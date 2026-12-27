@@ -17,7 +17,7 @@
 //   - It can only name a pair that was shipped with this build, and judge each pair once per session.
 //   - It has a speed limit; so has its network address; new phones per address are limited too.
 //   - Sessions cap phones and taps. Tap events are batched; objective control answers are stored on acceptance.
-//   - Hidden check pairs: a phone that picks the broken painting is marked; its taps stay in the count and leave the scores.
+//   - Hidden check pairs: a phone that picks the broken picture is marked; its taps stay in the count and leave the scores.
 //   - Test taps go to a separate test Worker, never to this one.
 import { DurableObject } from "cloudflare:workers";
 import { Reputation } from "./reputation.js";
@@ -202,7 +202,7 @@ export class Room extends DurableObject {
     this.seq = 0;
     this.people = 0;               // phones with at least one tap
     this.checked = 0;              // phones that met at least one hidden check
-    this.flagged = 0;              // phones that picked the broken painting in a check
+    this.flagged = 0;              // phones that picked the broken picture in a check
     this.recent = [];
     this.times = [];
     this.ms = [];

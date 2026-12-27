@@ -7,11 +7,6 @@ node_modules/
 .env
 *.env
 *.key
-# made when you run things locally
-run/taps/
-run/dry/
-run/checkpoints/
-run/run_assets/
 *.safetensors
 # made by pip install / unroll serve
 build/

@@ -5,19 +5,17 @@ test raters (the examples themselves never vote).
 """
 from __future__ import annotations
 
-import json
 import os
 import re
 import subprocess
 import sys
-import tempfile
 import time
 import unittest
+import urllib.request
 
 from tests._support import REPO, LocalServer, free_port
 
 import unroll
-from unroll.tap import TapClient, prepare_round
 
 EXAMPLES = REPO / "examples"
 
@@ -96,32 +94,23 @@ class Examples(unittest.TestCase):
         self.assertGreater(p_sorry[-1], 1 / 3)
         self.assertGreaterEqual(p_sorry[1], p_sorry[0] - 1e-9)
 
-    def test_legacy_client_quickstart_reads_the_tap_server(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo = REPO / "run" / "rounds" / "demo"
-            rows = [json.loads(line) for line in (demo / "gen.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
-            paintings: dict[str, list] = {}
-            for r in rows:
-                paintings.setdefault(r["subject"], []).append(demo / "img" / f"{r['key']}.png")
-            prepare_round(tmp, "demo", paintings)
+    def test_game_button_opens_the_vote_page_for_four_questions(self) -> None:
+        with LocalServer() as srv:
             port = free_port()
-            server = subprocess.Popen([sys.executable, str(REPO / "pipeline" / "tap_server.py"), "--round", "demo",
-                                       "--host", "127.0.0.1", "--port", str(port)], env=dict(os.environ, UNROLL_RUN_DIR=tmp),
-                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            proc = run_example("game_button.py", "--url", srv.url, "--host", "127.0.0.1", "--port", str(port))
             try:
-                client = TapClient(f"http://127.0.0.1:{port}", timeout=2, retries=0)
-                for _ in range(100):
-                    try:
-                        client.count()
-                        break
-                    except unroll.UnrollError:
-                        time.sleep(0.1)
-                out = finish(run_example("client_quickstart.py", f"http://127.0.0.1:{port}"))
+                assert proc.stdout is not None
+                self.assertIn(f"http://127.0.0.1:{port}", proc.stdout.readline())
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=20) as res:
+                    page = res.read().decode("utf-8")
+                job = unroll.Client(srv.url).list_jobs()[0]
+                self.assertIn(f'var link = "{srv.url}/v/{job.id}?questions=4";', page)
+                self.assertNotIn("__", re.sub(r"<style>.*?</style>", "", page, flags=re.S))
+                with urllib.request.urlopen(f"{srv.url}/v/{job.id}?questions=4", timeout=20) as res:
+                    self.assertEqual(res.status, 200)
             finally:
-                server.terminate()
-                server.wait(timeout=10)
-        self.assertIn("next pair:", out)
-        self.assertIn("taps so far: 0", out)
+                proc.terminate()
+                proc.communicate(timeout=10)
 
 
 if __name__ == "__main__":

@@ -14,8 +14,6 @@ Where requests go when you do not say (unroll.judge, Client() without base_url):
 $UNROLL_API_KEY is only sent to $UNROLL_BASE_URL or the hosted API, never to an address you pass yourself
 (pass api_key= for that). Redirects are followed only within the server's own origin (unroll/_http.py), so a server
 cannot pass the key on to another one.
-
-The 0.1 preview's flower tap-server methods (next_pair, vote, image, count, results) are on unroll.tap.TapClient.
 """
 from __future__ import annotations
 
@@ -54,8 +52,7 @@ def _resolve(base_url: str | None, api_key: str | None) -> tuple[str, str | None
 
 
 class Client:
-    """A connection to an Unroll server: the hosted API or a local `unroll serve` (the flower tap server of the
-    HackDays run has its own client, unroll.tap.TapClient).
+    """A connection to an Unroll server: the hosted API or a local `unroll serve`.
 
     base_url   the server (see the module docstring for the default)
     api_key    sent as "Authorization: Bearer <key>"; the hosted API needs one to create and read jobs

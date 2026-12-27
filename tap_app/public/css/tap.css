@@ -1,5 +1,5 @@
-/* Unroll tap page (hosted). One screen, no scrolling: the question, two paintings, tap one.
-   The two paintings are as large as the screen allows; everything else stays small and quiet. */
+/* Unroll tap page (hosted). One screen, no scrolling: the question, two pictures, tap one.
+   The two pictures are as large as the screen allows; everything else stays small and quiet. */
 html, body { height: 100%; }
 body { overflow: hidden; }
 .stage { user-select: none; -webkit-user-select: none; }
@@ -38,7 +38,7 @@ body { overflow: hidden; }
 .pair-opt img { border-radius: 18px; opacity: 1; transition: opacity .18s ease; }
 .pair-opt img:not([src]) { visibility: hidden; }
 .pair[data-state="wait"] .pair-opt:not(.is-picked):not(.is-passed) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); }
-/* the tap itself: the chosen painting lifts and gets its ring at once */
+/* the tap itself: the chosen picture lifts and gets its ring at once */
 .pair-opt.is-picked { transform: scale(1.04); }
 .pair-opt.is-passed { transform: scale(.94); opacity: .32; }
 

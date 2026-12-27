@@ -11,7 +11,7 @@ We tested this question on item set B of Toshihiro Kamishima's SUSHI survey. Eac
 
 Values are means across the three seeded splits, rounded to one decimal point. No calibration pair appears in that person's evaluation pairs. When items recur, the ten comparisons can reveal something about individual items directly or through transitivity. When all the evaluation items are new to that person's calibration set, the improvement from the learned fingerprint is small. Whether calibration on examples of generated content helps select an audience for a new model output still needs a prospective pilot.
 
-The learned fingerprint is a short vector fitted to a respondent's calibration choices. It shifts the model's item scores according to the taste patterns observed in the training respondents. The separate item-adjustment baseline can remember a preference for a particular item, which helps explain its advantage when items recur. The experiment measures preference prediction. The flower app uses separate objective checks for vote quality.
+The learned fingerprint is a short vector fitted to a respondent's calibration choices. It shifts the model's item scores according to the taste patterns observed in the training respondents. The separate item-adjustment baseline can remember a preference for a particular item, which helps explain its advantage when items recur. The experiment measures preference prediction. The voting demo uses separate objective checks for vote quality.
 
 ## Reproduce
 

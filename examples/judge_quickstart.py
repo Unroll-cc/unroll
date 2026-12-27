@@ -29,11 +29,11 @@ args = parser.parse_args()
 if args.url:
     unroll.configure(args.url)
 
-# Two replies a support bot could give, and two paintings from the flower model's demo round.
-img = REPO / "run" / "rounds" / "demo" / "img"
+# Two replies a support bot could give, and two pictures of the same armchair.
+img = REPO / "examples" / "images"
 pairs = [
     ("Sorry about that! I've refunded you; it shows up in 3 to 5 days.", "Refund issued. Allow 3-5 business days."),
-    (img / "train12_p0.png", img / "train12_p1.png"),
+    (img / "armchair_natural.webp", img / "armchair_glossy.webp"),
 ]
 job = unroll.judge(pairs, ask="Which one is better?", votes_per_pair=args.votes, metadata={"example": "quickstart"})
 print(f"job {job.id}: {len(pairs)} pairs, {args.votes} votes each")

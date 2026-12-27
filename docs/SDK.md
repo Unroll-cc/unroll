@@ -54,9 +54,9 @@ Terminal 2 (or a notebook):
 from pathlib import Path
 import unroll
 
-img = Path("run/rounds/demo/img")
+img = Path("examples/images")
 pairs = [
-    (img / "train12_p0.png", img / "train12_p1.png"),                        # two image files (Path: upload)
+    (img / "armchair_natural.webp", img / "armchair_glossy.webp"),           # two image files (Path: upload)
     ("Sorry about that! Your refund is on its way.", "Refund issued."),      # two texts (str: always text)
 ]
 job = unroll.judge(pairs, ask="Which one is better?", votes_per_pair=3)
@@ -266,13 +266,14 @@ unchecked one.
 
 ## Examples
 
-- `examples/judge_quickstart.py`: one job of two pairs (two texts, two paintings); it prints the votes as they
+- `examples/judge_quickstart.py`: one job of two pairs (two texts, two pictures); it prints the votes as they
   arrive and then the results.
 - `examples/live_training_loop.py`: **a toy.** The "model" is three softmax choices that make up a support reply. It
   proposes pairs of replies, people vote, and it updates from their votes (REINFORCE with a pairwise baseline), round
   after round. It shows the shape of a live loop, not a training recipe, and it uses real votes only: with nobody
   voting, nothing changes.
-- `examples/client_quickstart.py`: `unroll.tap.TapClient` reading the flower tap server (below).
+- `examples/game_button.py`: a pretend game with one button. It opens the vote page for 4 questions and gives an extra
+  life when the page reports that the player finished ([how](API.md#inside-a-game)).
 
 ## Tests
 
@@ -288,29 +289,8 @@ python -m unittest discover -s tests -t . -v
   `UNROLL_API_KEY` is set, and is skipped otherwise. With `UNROLL_BASE_URL` it runs against another server, such as
   a local `wrangler dev` of `api/`.
 
-## The flower tap-server client
+## Changes from 0.1
 
-The first preview (0.1) of the client read the flower tap server of the HackDays run (`pipeline/tap_server.py`).
-That client is now `unroll.tap.TapClient`, apart from the job API:
-
-```python
-from unroll.tap import TapClient, prepare_round
-
-tap = TapClient("http://127.0.0.1:8790")       # default http://127.0.0.1:8765, the tap server's own default
-pair = tap.next_pair("my-rater")              # unroll.tap.Pair: two paintings of one flower
-print(tap.count(), tap.results().leader(pair.subject))
-```
-
-It has `next_pair(rater)`, `vote(pair, choice, ms, rater)`, `image(key)`, `count()` and `results()`, and
-`unroll.tap.prepare_round(...)` writes a round folder the tap server can serve (`examples/client_quickstart.py`,
-`tests/test_client_e2e.py`). Its `Pair` and `Results` are tap-server records; the job API's are `unroll.Ballot`,
-`unroll.PairResult` and `unroll.JobResults`.
-
-Changes from 0.1:
-
-- The tap-server methods moved from `unroll.Client` to `unroll.tap.TapClient`, and `Pair`, `PaintingScore`,
-  `Results` and `prepare_round` are no longer exported from `unroll` itself: import them from `unroll.tap`.
-  `TapClient` keeps 0.1's 10 s timeout and sends no API key.
 - `Client(url, timeout)` with the timeout as the second positional argument now raises `TypeError`: the second
   argument is `api_key`. Write `Client(url, timeout=10)`.
 - `Client()` with no address goes to the default above (`http://127.0.0.1:8800`, or the hosted API with a key)

@@ -30,7 +30,6 @@ __all__ = [
     "UnrollError", "APIError", "NetworkError", "WaitTimeout", "InvalidRequestError", "AuthenticationError",
     "PermissionDeniedError", "NotFoundError", "ConflictError", "RateLimitError", "ServerError",
 ]
-# The flower tap server's client (the 0.1 preview) is unroll.tap.TapClient, with its own Pair and Results.
 
 _default: Client | None = None
 

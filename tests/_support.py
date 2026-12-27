@@ -22,7 +22,7 @@ if str(REPO) not in sys.path:
 
 import unroll  # noqa: E402
 
-DEMO_IMG = REPO / "run" / "rounds" / "demo" / "img"
+TEST_IMG = REPO / "tests" / "images"
 
 
 def free_port() -> int:

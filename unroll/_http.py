@@ -149,7 +149,7 @@ class Transport:
             code = str(err.get("code") or code)
             message = str(err.get("message") or "")
             details = {k: v for k, v in err.items() if k not in ("code", "message", "status")}
-        elif isinstance(err, str):                     # the flower tap server: {"error": "..."}
+        elif isinstance(err, str):                     # another server or a proxy: {"error": "..."}
             message = err
         if not message:
             text = body.decode("utf-8", "replace").strip()

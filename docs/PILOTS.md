@@ -21,9 +21,9 @@ Route the voter hostname to this Worker and protect the whole hostname with a se
 
 ## Gallery review and rater quality
 
-The phone demo displays a fixed catalog of 40 flower pairs. Its Wrangler build verifies the catalog and 80 image hashes against the reviewed manifest. Before changing a pair, inspect both images and their label, then update the manifest in code review. The general-purpose lab API accepts arbitrary submissions. Keep those jobs out of game placements pending a moderation and age-appropriate review process. [Gallery verifier](../tap_app/verify_gallery.py)
+The phone demo displays a fixed catalog of 40 pairs. Its Wrangler build verifies the catalog and 80 image hashes against the reviewed manifest. Before changing a pair, inspect both images and their label, then update the manifest in code review. The general-purpose lab API accepts arbitrary submissions. Keep those jobs out of game placements pending a moderation and age-appropriate review process. [Gallery verifier](../tap_app/verify_gallery.py)
 
-The flower demo tracks first responses to distinct objective check pairs across sessions for a browser. Usual preference votes never enter this calibration. The aggregate review count uses at least four distinct checks and an upper 95% Wilson bound below 80% correct. These are pilot thresholds. Resetting browser storage creates a new identity. The private panel instead deduplicates verified participants within each job. [Tap implementation](../tap_app/worker/reputation.js) · [Wilson interval](https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/agcoulci.htm)
+The phone demo tracks first responses to distinct objective check pairs across sessions for a browser. Usual preference votes never enter this calibration. The aggregate review count uses at least four distinct checks and an upper 95% Wilson bound below 80% correct. These are pilot thresholds. Resetting browser storage creates a new identity. The private panel instead deduplicates verified participants within each job. [Tap implementation](../tap_app/worker/reputation.js) · [Wilson interval](https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/agcoulci.htm)
 
 ## Comparing recruited audiences
 
@@ -52,4 +52,4 @@ For an image-editing lab, agree on one decision up front, such as which candidat
 
 After exporting the two jobs, run the [panel comparison tool](../research/pilot_compare.md) to calculate observed audience differences, quota coverage and, when supplied, unit costs from an actual ledger.
 
-These are proposed pilot measurements. The public flower run supplies engineering evidence. Commercial validation would come from a paying lab, a participating publisher, and observed delivery and payout records.
+These are proposed pilot measurements. Commercial validation would come from a paying lab, a participating publisher, and observed delivery and payout records.

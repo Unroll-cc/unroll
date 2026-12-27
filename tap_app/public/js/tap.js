@@ -7,7 +7,7 @@
   const opts = Array.from(pairEl.querySelectorAll(".pair-opt"));
   const imgs = opts.map((b) => b.querySelector("img"));
   const ARM_MS = 220;      // a tap this soon after a pair appears is the finger still leaving the last one
-  const NEXT_MS = 230;     // how long the chosen painting stays lifted before the next pair
+  const NEXT_MS = 230;     // how long the chosen picture stays lifted before the next pair
   const SPELL = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
   const spell = (n) => SPELL[n] || String(n);
 
@@ -64,7 +64,7 @@
     state = "wait";
     pairEl.dataset.state = "wait";
     let next;
-    try { next = await U.pairs.next(); } catch (e) { note("No connection", "The paintings did not load. Check your internet.", true); return; }
+    try { next = await U.pairs.next(); } catch (e) { note("No connection", "The pictures did not load. Check your internet.", true); return; }
     const p = U.pairs.progress();
     if (p.all) { allDone(); return; }
     if (p.round !== round) { round = p.round; sitMs = 0; sitN = 0; }
@@ -154,7 +154,7 @@
   });
   $("again").addEventListener("click", () => { sitMs = 0; sitN = 0; show(); });
   $("retry").addEventListener("click", () => location.reload());
-  document.addEventListener("contextmenu", (ev) => ev.preventDefault());   // a long press on a painting is a tap, not a menu
+  document.addEventListener("contextmenu", (ev) => ev.preventDefault());   // a long press on a picture is a tap, not a menu
 
   U.on("session", () => { round = -1; sitMs = 0; sitN = 0; show(); });     // the host started a new session: begin again
   U.on("closed", (why) => {   // only a phone the server does not know gets this; one that is in keeps going

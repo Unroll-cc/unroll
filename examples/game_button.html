@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Out of lives</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #14342B;
+         color: #FFF6E0; font: 400 18px/1.4 ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { width: 100%; max-width: 420px; padding: 24px; text-align: center; }
+  svg { width: 168px; height: 168px; display: block; margin: 0 auto 20px; }
+  path { fill: none; stroke: #FF5A4E; stroke-width: 6; stroke-linejoin: round; }
+  .has-life path { fill: #FF5A4E; }
+  h1 { margin: 0 0 6px; font-size: 38px; line-height: 1.1; }
+  p { margin: 0 0 28px; min-height: 1.4em; }
+  button { width: 100%; min-height: 60px; border: 0; background: #FFC933; color: #14342B; font: inherit; font-weight: 700;
+           font-size: 20px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #FFF6E0; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main id="game">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 86C20 64 10 48 10 33a20 20 0 0 1 40-6 20 20 0 0 1 40 6c0 15-10 31-40 53z"/></svg>
+  <div aria-live="polite">
+    <h1 id="title">Out of lives</h1>
+    <p id="text">Answer __QUESTIONS__ quick questions to keep playing.</p>
+  </div>
+  <button id="go" type="button">Get an extra life</button>
+</main>
+<script>
+var link = "__LINK__";
+var go = document.getElementById("go"), questions = null;
+
+function show(title, text, button) {
+  document.getElementById("title").textContent = title;
+  document.getElementById("text").textContent = text;
+  go.textContent = button;
+  go.onclick = function () { location.reload(); };
+}
+
+go.onclick = function () { questions = window.open(link, "questions"); };
+
+addEventListener("message", function (e) {
+  // only the vote page this game opened, and only its own messages
+  if (!questions || e.source !== questions || e.origin !== new URL(link).origin || !e.data || e.data.source !== "unroll") return;
+  if (e.data.status === "finished") {
+    document.getElementById("game").className = "has-life";
+    show("You have 1 life", "", "Play again");
+  } else {
+    show("No questions right now", "", "Try again");
+  }
+  setTimeout(function () { questions.close(); }, 900);      // long enough to read "Finished"
+});
+</script>
+</body>
+</html>
