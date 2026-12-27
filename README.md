@@ -99,8 +99,6 @@ A real game opens the same page. [How a game opens it and learns that the player
 
 ## Research evidence
 
-We report **25,000 completed human votes across all Unroll projects** as of November 29, 2026. The underlying vote export hasn’t been verified.
-
 A benchmark uses preference rankings from 5,000 public survey respondents to measure how panel size
 and audience selection affect preference estimates. Pilot operators can run the cohort report to measure vote arrival, participation
 and completion. [Benchmark and results](research/) · [Pilot protocol](docs/PILOTS.md)
