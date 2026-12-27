@@ -63,6 +63,7 @@ LIMITS: dict[str, int] = {
     "id_chars": 64,
     "job_metadata_bytes": 8192,
     "pair_metadata_bytes": 2048,
+    "task_chars": 120,
     "votes_per_pair_max": 100,
     "votes_per_pair_default": 3,
     "ttl_hours_max": 168,
@@ -78,6 +79,16 @@ JOB_ID_RE = re.compile(r"^j_[a-z0-9]{16}$")
 MEDIA_ID_RE = re.compile(r"^m_[a-z0-9]{16}$")
 ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"      # no 0/o, 1/l: ids are read aloud and typed
 DEFAULT_ASK = "Which is better?"
+# How the ad page (/ad/<job id>) lets a player answer a pair: the pictures it needs besides a and b, the words it
+# needs, and whether it has a target box on the picture. The same table is in api/src/index.js.
+TASKS: dict[str, tuple[tuple[str, ...], tuple[str, ...], bool]] = {
+    "tap": ((), (), False),                     # tap the better one
+    "cut": (("photo", "inside"), (), False),    # guess a or b, then cut the picture open
+    "dress": (("start",), (), False),           # a and b are outfits, start is the silly one: choosing it is a skip
+    "reply": (("photo",), ("name", "says"), False),     # somebody writes, a and b are the replies
+    "drag": (("photo", "piece"), (), True),     # drag the piece onto the picture: a = into the box, b = elsewhere
+    "spot": (("photo",), (), True),             # tap the right place: a = inside the box, b = elsewhere
+}
 # set by HTTP proxies and tunnels: a request carrying one did not start on this computer, whatever its socket says
 FORWARD_HEADERS = ("Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "X-Real-IP", "CF-Connecting-IP",
                    "True-Client-IP")
@@ -156,12 +167,68 @@ def check_item(value: Any, where: str, media: dict[str, str]) -> dict[str, Any]:
     raise Problem(400, "invalid_request", f"{where}.type: must be one of text, image, audio, video")
 
 
-def check_pair(value: Any, where: str, media: dict[str, str]) -> tuple[str | None, dict, dict, dict]:
+def check_point(value: Any, where: str, size: int) -> list[float]:
+    """`size` numbers from 0 to 100: places on a picture, in percent of its width and height."""
+    if not isinstance(value, list) or len(value) != size or any(
+            isinstance(n, bool) or not isinstance(n, (int, float)) or not 0 <= n <= 100 for n in value):
+        raise Problem(400, "invalid_request", f"{where}: a list of {size} numbers from 0 to 100 (percent of the picture)")
+    return value
+
+
+def check_task(value: Any, where: str, media: dict[str, str], a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
+    """How the ad page asks this pair, checked."""
+    kind = value.get("type") if isinstance(value, dict) else None
+    if not isinstance(kind, str) or kind not in TASKS:
+        raise Problem(400, "invalid_request", f"{where}: must be an object with a 'type': {', '.join(TASKS)}")
+    pictures, words, boxed = TASKS[kind]
+    needed = {*pictures, *words, *(("box",) if boxed else ())}
+    allowed = {"type", "ask", "right", "lines"} | needed | {"tap": {"after"}, "drag": {"place"}}.get(kind, set())
+    extra, missing = set(value) - allowed, needed - set(value)
+    if extra:
+        raise Problem(400, "invalid_request", f"{where}: unknown field {sorted(extra)[0]!r} for a {kind} task")
+    if missing:
+        raise Problem(400, "invalid_request", f"{where}: a {kind} task needs {sorted(missing)[0]!r}")
+    want = {"tap": None, "dress": "image"}.get(kind, "text")
+    if want and (a["type"] != want or b["type"] != want):
+        raise Problem(400, "invalid_request", f"{where}: in a {kind} task 'a' and 'b' must be {want} items")
+
+    def words_ok(text: Any, name: str) -> None:
+        if not isinstance(text, str) or not text.strip() or len(text) > LIMITS["task_chars"]:
+            raise Problem(400, "invalid_request", f"{where}.{name}: 1 to {LIMITS['task_chars']} characters")
+
+    out = dict(value)
+    for name in ("ask", *words):
+        if name in value:
+            words_ok(value[name], name)
+    if "lines" in value:
+        if not isinstance(value["lines"], dict) or set(value["lines"]) != {"a", "b"}:
+            raise Problem(400, "invalid_request", f"{where}.lines: must be an object with 'a' and 'b'")
+        for side in ("a", "b"):
+            words_ok(value["lines"][side], f"lines.{side}")
+    if value.get("right", "a") not in ("a", "b"):
+        raise Problem(400, "invalid_request", f'{where}.right: "a" or "b", or leave it out')
+    if "after" in value and "right" not in value:
+        raise Problem(400, "invalid_request", f"{where}: 'after' replaces the right picture, so it needs 'right'")
+    for name in (*pictures, "after"):
+        if name in value:
+            out[name] = check_item(value[name], f"{where}.{name}", media)
+            if out[name]["type"] != "image":
+                raise Problem(400, "invalid_request", f"{where}.{name}: must be an image")
+    if boxed:
+        x1, y1, x2, y2 = check_point(value["box"], f"{where}.box", 4)
+        if x1 >= x2 or y1 >= y2:
+            raise Problem(400, "invalid_request", f"{where}.box: [left, top, right, bottom], left < right, top < bottom")
+    if "place" in value:
+        check_point(value["place"], f"{where}.place", 2)
+    return out
+
+
+def check_pair(value: Any, where: str, media: dict[str, str]) -> tuple[str | None, dict, dict, dict, dict | None]:
     if not isinstance(value, dict):
         raise Problem(400, "invalid_request", f"{where}: must be an object with 'a' and 'b'")
-    extra = set(value) - {"id", "a", "b", "metadata"}
+    extra = set(value) - {"id", "a", "b", "metadata", "task"}
     if extra:
-        raise Problem(400, "invalid_request", f"{where}: unknown field {sorted(extra)[0]!r} (allowed: id, a, b, metadata)")
+        raise Problem(400, "invalid_request", f"{where}: unknown field {sorted(extra)[0]!r} (allowed: id, a, b, metadata, task)")
     pid = value.get("id")
     if pid is not None and (not isinstance(pid, str) or not ID_RE.match(pid)):
         raise Problem(400, "invalid_request", f"{where}.id: 1 to 64 characters from A-Z a-z 0-9 _ . : -, "
@@ -173,7 +240,9 @@ def check_pair(value: Any, where: str, media: dict[str, str]) -> tuple[str | Non
         raise Problem(400, "invalid_request", f"{where}.metadata: must be an object")
     if json_size(meta) > LIMITS["pair_metadata_bytes"]:
         raise Problem(400, "invalid_request", f"{where}.metadata: larger than {LIMITS['pair_metadata_bytes']} bytes of JSON")
-    return pid, check_item(value["a"], f"{where}.a", media), check_item(value["b"], f"{where}.b", media), meta
+    a, b = check_item(value["a"], f"{where}.a", media), check_item(value["b"], f"{where}.b", media)
+    task = None if value.get("task") is None else check_task(value["task"], f"{where}.task", media, a, b)
+    return pid, a, b, meta, task
 
 
 def ip_of(text: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
@@ -245,6 +314,9 @@ class Service:
             cols = {r["name"] for r in self.db.execute("PRAGMA table_info(jobs)")}
             if "idem_fp" not in cols:                   # a data folder made before keys were bound to bodies
                 self.db.execute("ALTER TABLE jobs ADD COLUMN idem_fp TEXT")
+            for table, col in (("pairs", "task"), ("votes", "point")):      # a data folder made before the ad page
+                if col not in {r["name"] for r in self.db.execute(f"PRAGMA table_info({table})")}:
+                    self.db.execute(f"ALTER TABLE {table} ADD COLUMN {col} TEXT")
         self.purge()
 
     # ------------------------------------------------------------------ helpers
@@ -313,6 +385,15 @@ class Service:
             return {**item, "url": f"{origin}/v1/jobs/{jid}/media/{item['media_id']}"}
         return dict(item)
 
+    def _shown(self, r: sqlite3.Row, jid: str, origin: str) -> dict[str, Any]:
+        """A stored pair's id, items and task, with an address for every uploaded file."""
+        out = {"id": r["id"], "a": self._display(json.loads(r["a"]), jid, origin),
+               "b": self._display(json.loads(r["b"]), jid, origin)}
+        if r["task"]:
+            out["task"] = {k: self._display(v, jid, origin) if isinstance(v, dict) and "type" in v else v
+                           for k, v in json.loads(r["task"]).items()}
+        return out
+
     def _insert_pairs(self, job: sqlite3.Row, pairs: Any, where: str = "pairs") -> tuple[int, int]:
         """Check and store pairs. A pair whose id exists with identical content is skipped (so a retried request
         is harmless); the same id with different content is a 409."""
@@ -328,18 +409,19 @@ class Service:
         seen: set[str] = set()
         new, same = [], 0
         n = job["pair_n"]
-        for i, (pid, a, b, meta) in enumerate(checked):
+        for i, (pid, a, b, meta, task) in enumerate(checked):
             if pid is not None:
                 if pid in seen:
                     raise Problem(409, "duplicate_pair_id", f"{where}[{i}].id: {pid!r} appears twice in this request")
                 seen.add(pid)
                 old = existing.get(pid)
                 if old is not None:
-                    if json.loads(old["a"]) == a and json.loads(old["b"]) == b and json.loads(old["metadata"]) == meta:
+                    if json.loads(old["a"]) == a and json.loads(old["b"]) == b and json.loads(old["metadata"]) == meta \
+                            and json.loads(old["task"] or "null") == task:
                         same += 1
                         continue
                     raise Problem(409, "duplicate_pair_id", f"{where}[{i}].id: this job already has a different pair {pid!r}")
-            new.append([pid, a, b, meta])
+            new.append([pid, a, b, meta, task])
         if len(existing) + len(new) > LIMITS["pairs_per_job"]:
             raise Problem(413, "too_many_pairs", f"a job holds at most {LIMITS['pairs_per_job']} pairs "
                           f"(it has {len(existing)}, this request adds {len(new)})")
@@ -353,8 +435,9 @@ class Service:
                     pid = f"p{n}"
                 row[0] = pid
                 taken.add(pid)
-            self.db.execute("INSERT INTO pairs (job, id, n, a, b, metadata) VALUES (?, ?, ?, ?, ?, ?)",
-                            (jid, row[0], n, json.dumps(row[1]), json.dumps(row[2]), json.dumps(row[3])))
+            self.db.execute("INSERT INTO pairs (job, id, n, a, b, metadata, task) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                            (jid, row[0], n, json.dumps(row[1]), json.dumps(row[2]), json.dumps(row[3]),
+                             json.dumps(row[4]) if row[4] else None))
         self.db.execute("UPDATE jobs SET pair_n = ? WHERE id = ?", (n, jid))
         return len(new), same
 
@@ -408,8 +491,7 @@ class Service:
             job = self._job(jid)
             out = self._summary(job, public)
             if include_pairs:
-                out["pairs"] = [{"id": r["id"], "a": self._display(json.loads(r["a"]), jid, origin),
-                                 "b": self._display(json.loads(r["b"]), jid, origin), "metadata": json.loads(r["metadata"])}
+                out["pairs"] = [{**self._shown(r, jid, origin), "metadata": json.loads(r["metadata"])}
                                 for r in self.db.execute("SELECT * FROM pairs WHERE job = ? ORDER BY n", (jid,))]
             return out
 
@@ -550,17 +632,16 @@ class Service:
             pick = min(open_rows, key=load)
             leases.setdefault(pick["id"], {})[rater] = now + LEASE_SECONDS
             order = ["a", "b"] if random.random() < 0.5 else ["b", "a"]
-            out["pair"] = {"id": pick["id"], "a": self._display(json.loads(pick["a"]), jid, origin),
-                           "b": self._display(json.loads(pick["b"]), jid, origin), "order": order}
+            out["pair"] = {**self._shown(pick, jid, origin), "order": order}
             return out
 
     def vote(self, jid: str, body: Any, idem: str | None) -> tuple[int, dict[str, Any]]:
         if not isinstance(body, dict):
             raise Problem(400, "invalid_request", "the body must be a JSON object")
-        extra = set(body) - {"pair_id", "choice", "rater", "ms", "first"}
+        extra = set(body) - {"pair_id", "choice", "rater", "ms", "first", "point"}
         if extra:
             raise Problem(400, "invalid_request", f"unknown field {sorted(extra)[0]!r} "
-                          "(allowed: pair_id, choice, rater, ms, first)")
+                          "(allowed: pair_id, choice, rater, ms, first, point)")
         pid, choice, rater = body.get("pair_id"), body.get("choice"), body.get("rater")
         if choice not in ("a", "b", "skip"):
             raise Problem(400, "invalid_request", 'choice: "a", "b" or "skip"')
@@ -572,6 +653,7 @@ class Service:
         first = body.get("first")
         if first not in (None, "a", "b"):
             raise Problem(400, "invalid_request", 'first: "a" or "b" (the item shown first), or leave it out')
+        point = None if body.get("point") is None else json.dumps(check_point(body["point"], "point", 2))
         if idem is not None and (len(idem) > 128 or not idem.strip()):
             raise Problem(400, "invalid_request", "Idempotency-Key: 1 to 128 characters")
         with self.lock:
@@ -582,7 +664,8 @@ class Service:
             if idem:
                 same = self.db.execute("SELECT * FROM votes WHERE job = ? AND idem = ?", (jid, idem)).fetchone()
                 if same is not None:
-                    if (same["pair"], same["choice"], same["rater"], same["ms"], same["first"]) == (pid, choice, rater, ms, first):
+                    if (same["pair"], same["choice"], same["rater"], same["ms"], same["first"], same["point"]) \
+                            == (pid, choice, rater, ms, first, point):
                         return 200, {"vote": self._vote_json(same)}
                     raise Problem(422, "idempotency_key_reused", "this Idempotency-Key was already used for a different "
                                   "vote; send a new key for a new vote")
@@ -591,8 +674,9 @@ class Service:
             seq = self.db.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM votes WHERE job = ?", (jid,)).fetchone()[0]
             if seq > LIMITS["votes_per_job"]:
                 raise Problem(409, "vote_limit_reached", f"a job takes at most {LIMITS['votes_per_job']} votes")
-            self.db.execute("INSERT INTO votes (job, seq, pair, choice, rater, ms, first, at, idem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                            (jid, seq, pid, choice, rater, ms, first, time.time(), idem))
+            self.db.execute("INSERT INTO votes (job, seq, pair, choice, rater, ms, first, at, idem, point) "
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                            (jid, seq, pid, choice, rater, ms, first, time.time(), idem, point))
             self.leases.get(jid, {}).get(pid, {}).pop(rater, None)
             row = self.db.execute("SELECT * FROM votes WHERE job = ? AND seq = ?", (jid, seq)).fetchone()
         self._bump()
@@ -600,8 +684,11 @@ class Service:
 
     @staticmethod
     def _vote_json(r: sqlite3.Row) -> dict[str, Any]:
-        return {"seq": r["seq"], "pair_id": r["pair"], "choice": r["choice"], "rater": r["rater"], "ms": r["ms"],
-                "first": r["first"], "at": iso(r["at"])}
+        out = {"seq": r["seq"], "pair_id": r["pair"], "choice": r["choice"], "rater": r["rater"], "ms": r["ms"],
+               "first": r["first"], "at": iso(r["at"])}
+        if r["point"]:
+            out["point"] = json.loads(r["point"])
+        return out
 
 
 # --------------------------------------------------------------------------------------------------- pages
@@ -786,8 +873,8 @@ class Handler(BaseHTTPRequestHandler):
             html, csp = _csp_page("index.html", {"/*QR_JS*/": (STATIC / "qr.js").read_text(encoding="utf-8"),
                                                  "__AUTH__": auth, "__LOCAL__": here})
             return self._bytes(200, html, "text/html; charset=utf-8", {"Content-Security-Policy": csp, "Cache-Control": "no-store"})
-        if method == "GET" and len(parts) == 2 and parts[0] == "v":
-            html, csp = _csp_page("vote.html")
+        if method == "GET" and len(parts) == 2 and parts[0] in ("v", "ad"):
+            html, csp = _csp_page("vote.html" if parts[0] == "v" else "ad.html")
             return self._bytes(200, html, "text/html; charset=utf-8", {"Content-Security-Policy": csp, "Cache-Control": "no-store"})
         if method == "GET" and path == "/robots.txt":
             return self._bytes(200, b"User-agent: *\nDisallow: /\n", "text/plain; charset=utf-8")

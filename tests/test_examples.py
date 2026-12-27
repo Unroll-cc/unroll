@@ -94,7 +94,7 @@ class Examples(unittest.TestCase):
         self.assertGreater(p_sorry[-1], 1 / 3)
         self.assertGreaterEqual(p_sorry[1], p_sorry[0] - 1e-9)
 
-    def test_game_button_opens_the_vote_page_for_four_questions(self) -> None:
+    def test_game_button_opens_an_ad_with_four_tasks(self) -> None:
         with LocalServer() as srv:
             port = free_port()
             proc = run_example("game_button.py", "--url", srv.url, "--host", "127.0.0.1", "--port", str(port))
@@ -104,9 +104,10 @@ class Examples(unittest.TestCase):
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=20) as res:
                     page = res.read().decode("utf-8")
                 job = unroll.Client(srv.url).list_jobs()[0]
-                self.assertIn(f'var link = "{srv.url}/v/{job.id}?questions=4";', page)
+                self.assertIn(f'var link = "{srv.url}/ad/{job.id}?questions=4";', page)
                 self.assertNotIn("__", re.sub(r"<style>.*?</style>", "", page, flags=re.S))
-                with urllib.request.urlopen(f"{srv.url}/v/{job.id}?questions=4", timeout=20) as res:
+                self.assertEqual(job.pairs, 13)
+                with urllib.request.urlopen(f"{srv.url}/ad/{job.id}?questions=4", timeout=20) as res:
                     self.assertEqual(res.status, 200)
             finally:
                 proc.terminate()

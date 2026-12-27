@@ -96,6 +96,59 @@ class ApiContract:
         self.fail("next_pair never ran out")
 
     # ------------------------------------------------------------------ the contract
+    def test_tasks_and_the_place_a_player_tapped(self) -> None:
+        job = self.judge([
+            {"id": "hat", "a": "On the cat", "b": "Somewhere else",
+             "task": {"type": "drag", "ask": "Drag the hat onto the cat", "photo": PNG_A, "piece": PNG_B,
+                      "box": [20, 0, 79.5, 74], "place": [51, 23], "lines": {"a": "Perfect", "b": "Not there"}}},
+            {"id": "plain", "a": "one", "b": "two"},
+        ], ask="Which?", votes_per_pair=1)
+        hat, plain = job.pairs()
+        self.assertNotIn("task", plain)
+        self.assertEqual((hat["task"]["box"], hat["task"]["lines"]["b"]), ([20, 0, 79.5, 74], "Not there"))
+        self.assertEqual(urllib.request.urlopen(urllib.request.Request(hat["task"]["piece"]["url"], headers={"User-Agent": UA}),
+                                                timeout=20).read(), PNG_B)
+        shown = {}
+        for ballot in self.drain(job, "test-rater-1", lambda b: "skip"):
+            shown[ballot.pair_id] = ballot.task
+        self.assertEqual(shown, {"hat": hat["task"], "plain": None})
+
+        vote = job.vote("hat", "a", "test-rater-2", ms=900, point=(45.5, 30))
+        self.assertEqual(vote.point, (45.5, 30))
+        self.assertEqual([v.point for v in job.votes()[0]], [None, None, (45.5, 30)])
+        path = f"/v1/jobs/{job.id}/votes"
+        body = {"pair_id": "plain", "choice": "a", "rater": "test-rater-2", "point": [1, 2]}
+        key = {"Idempotency-Key": uuid.uuid4().hex}
+        self.assertEqual(self.raw("POST", path, body, headers=key)[0], 201)
+        self.assertEqual(self.raw("POST", path, body, headers=key)[0], 200)
+        self.assertProblem(self.raw("POST", path, {**body, "point": [1, 3]}, headers=key), 422, "idempotency_key_reused")
+        for point in ([1], [1, 101], [True, 2], "1,2", {"x": 1}):
+            self.assertProblem(self.raw("POST", path, {**body, "rater": "test-rater-3", "point": point}), 400, "invalid_request")
+
+        text, web = {"type": "text", "text": "x"}, {"type": "image", "url": "https://example.com/a.png"}
+        good = {"id": "cut", "a": text, "b": text, "task": {"type": "cut", "photo": web, "inside": web, "right": "b"}}
+        more = f"/v1/jobs/{job.id}/pairs"
+        self.assertEqual(self.raw("POST", more, {"pairs": [good]})[2]["added"], 1)
+        self.assertEqual(self.raw("POST", more, {"pairs": [good]})[2]["unchanged"], 1)          # a retry is harmless
+        self.assertProblem(self.raw("POST", more, {"pairs": [{**good, "task": {**good["task"], "right": "a"}}]}), 409, "duplicate_pair_id")
+        for a, task in ((text, {"type": "sing"}), (text, "cut"), (text, {"type": "cut", "photo": web}),
+                        (web, good["task"]), (text, {"type": "dress", "start": web}),
+                        (text, {**good["task"], "size": 1}), (text, {**good["task"], "right": "c"}),
+                        (text, {**good["task"], "photo": text}), (text, {**good["task"], "ask": "x" * 121}),
+                        (text, {**good["task"], "lines": {"a": "x"}}), (web, {"type": "tap", "after": web}),
+                        (text, {"type": "spot", "photo": web, "box": [50, 0, 20, 10]}),
+                        (text, {"type": "spot", "photo": web, "box": [0, 0, 20]})):
+            with self.subTest(task=task):
+                self.assertProblem(self.raw("POST", more, {"pairs": [{"a": a, "b": text, "task": task}]}), 400, "invalid_request")
+
+    def test_ad_page(self) -> None:
+        job = self.judge([("one", "two")], votes_per_pair=1)
+        self.assertEqual(job.ad_url(3), f"{job.vote_url.replace('/v/', '/ad/')}?questions=3")
+        status, headers, page = self.raw("GET", f"/ad/{job.id}?questions=3", key=False)
+        self.assertEqual((status, headers["content-type"]), (200, "text/html; charset=utf-8"))
+        script = re.search(rb"<script>(.*?)</script>", page, re.S).group(1)       # type: ignore[union-attr]
+        self.assertIn(base64.b64encode(hashlib.sha256(script).digest()).decode(), headers["content-security-policy"])
+
     def test_health(self) -> None:
         h = self.client.health()
         self.assertTrue(h["ok"])

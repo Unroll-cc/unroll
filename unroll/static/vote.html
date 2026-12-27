@@ -129,20 +129,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   var $ = function (id) { return document.getElementById(id); };
   var app = $("app"), pairEl = $("pair");
   var jobId = location.pathname.split("/").filter(Boolean)[1] || "";
+  if (/[?&]questions=[1-9]/.test(location.search)) { location.replace("/ad/" + jobId + location.search); return; }     // the ad for a game
   var api = "/v1/jobs/" + encodeURIComponent(jobId);
   var cur = null, shownAt = 0, busy = true, mine = 0, timer = null, tiles = [];
-  // Inside a game: /v/<job id>?questions=4 asks 4 questions, stops, and tells the app that opened the page.
-  var quota = new URLSearchParams(location.search).get("questions");
-  quota = /^[1-9][0-9]{0,3}$/.test(quota || "") ? Number(quota) : 0;       // 0: a normal vote link, no limit
-  var answered = 0;
-
-  /* status "finished": the questions are done. "unavailable": the page cannot go on (nothing to ask, no network).
-     answered: how many choices were saved on this visit ("Can't decide" is not one). */
-  function tell(status) {
-    var msg = { source: "unroll", status: status, answered: answered };
-    try { window.webkit.messageHandlers.unroll.postMessage(msg); } catch (e) { /* not in an iOS app */ }
-    if (window.opener) window.opener.postMessage(msg, "*");                 // a web game that opened this page
-  }
 
   function randomId(n) {
     var abc = "abcdefghijkmnpqrstuvwxyz23456789", out = "", bytes = new Uint8Array(n);
@@ -157,19 +146,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     try { localStorage.setItem("unroll_rater", rater); } catch (e) { /* not kept */ }
   }
 
-  function setMine(n) {
-    mine = n;
-    $("mine").textContent = String(quota ? answered : n);
-    $("mineWord").textContent = quota ? "of " + quota : n === 1 ? "vote" : "votes";
-  }
-  function note(title, text, canRetry, status) {
+  function setMine(n) { mine = n; $("mine").textContent = String(n); $("mineWord").textContent = n === 1 ? "vote" : "votes"; }
+  function note(title, text, canRetry) {
     busy = true;
     $("noteTitle").textContent = title; $("noteText").textContent = text || "";
     $("retry").hidden = !canRetry;
     app.dataset.state = "note";
-    if (quota && status !== "waiting") tell(status || "unavailable");
   }
-  function finish() { stopMedia(); note("Finished", "You can go back to the game.", false, "finished"); }
   function later(ms) { clearTimeout(timer); timer = setTimeout(next, ms); }
   function stopMedia() { tiles.forEach(function (t) { if (t.media) { try { t.media.pause(); } catch (e) { /* gone */ } } }); }
 
@@ -187,7 +170,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     try { r = await getJson(api + "/next?rater=" + encodeURIComponent(rater)); }
     catch (e) { note("No connection", "Check the network, then try again.", true); return; }
     if (r.res.status === 404) { note("This link has ended", "The job expired, was deleted, or never existed.", false); return; }
-    if (r.res.status === 429) { note("One moment", "Too many requests from this network. Trying again shortly.", false, "waiting"); later(5000); return; }
+    if (r.res.status === 429) { note("One moment", "Too many requests from this network. Trying again shortly.", false); later(5000); return; }
     if (!r.res.ok || !r.body) {
       note("Something went wrong", (r.body && r.body.error && r.body.error.message) || ("HTTP " + r.res.status), true);
       return;
@@ -196,10 +179,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     $("ask").textContent = d.job.ask;
     document.title = d.job.ask + " - Unroll";
     setMine(d.rater_votes || 0);
-    if (!d.pair && quota) {
-      if (answered) finish(); else note("No questions right now", "You can go back to the game.", false);
-      return;
-    }
     if (!d.pair) {
       if (d.reason === "no_pairs") { note("Nothing to judge yet", "The pairs are on their way. This page checks again by itself.", false); later(3000); }
       else if (d.reason === "rater_done") { note("All done. Thank you!", "You have judged every pair that still needs a vote. New ones show up here by themselves.", false); later(15000); }
@@ -294,8 +273,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       try {
         var r = await getJson(api + "/votes", { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: body });
         if (r.res.ok || r.res.status === 409) {
-          if (r.res.status !== 409 && choice !== "skip") { answered++; setMine(mine + 1); }
-          setTimeout(quota && answered >= quota ? finish : next, 220);
+          if (r.res.status !== 409 && choice !== "skip") setMine(mine + 1);
+          setTimeout(next, 220);
           return;
         }
         if (r.res.status === 404) { note("This link has ended", "The job expired, was deleted, or never existed.", false); return; }

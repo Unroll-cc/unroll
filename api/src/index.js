@@ -6,7 +6,8 @@
 //   lab side (API key)      POST /v1/jobs, GET /v1/jobs, GET|DELETE /v1/jobs/{id}, POST /v1/jobs/{id}/pairs,
 //                           POST /v1/jobs/{id}/media, GET /v1/jobs/{id}/results, GET /v1/jobs/{id}/votes (long-poll),
 //                           GET /v1/jobs/{id}/stream (server-sent events)
-//   rater side (public)     GET /v/{id} (the vote page), GET /v1/jobs/{id}/next, POST /v1/jobs/{id}/votes,
+//   rater side (public)     GET /v/{id} (the vote page), GET /ad/{id} (the same job as an ad inside a game),
+//                           GET /v1/jobs/{id}/next, POST /v1/jobs/{id}/votes,
 //                           GET /v1/jobs/{id}/media/{media id}
 //   GET /v1/health
 //
@@ -19,6 +20,7 @@ import { directory, keyPattern, manageKey } from "./registration.js";
 export { KeyDirectory } from "./registration.js";
 import { DurableObject } from "cloudflare:workers";
 import VOTE_PAGE_RAW from "../../unroll/static/vote.html";
+import AD_PAGE_RAW from "../../unroll/static/ad.html";
 import { summarize } from "./stats.js";
 import { KIND_OF_MIME, MEDIA_KINDS, compatible, normalizeMime, sniff } from "./media.js";
 
@@ -36,6 +38,7 @@ const LIMITS = {
   id_chars: 64,
   job_metadata_bytes: 8192,
   pair_metadata_bytes: 2048,
+  task_chars: 120,
   votes_per_pair_max: 100,
   votes_per_pair_default: 3,
   ttl_hours_max: 168,
@@ -56,6 +59,16 @@ const JOB_ID_RE = /^j_[a-z0-9]{16}$/;
 const MEDIA_ID_RE = /^m_[a-z0-9]{16}$/;
 const ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
 const DEFAULT_ASK = "Which is better?";
+// How the ad page lets a player answer a pair: the pictures and words a task needs besides a and b, and whether it
+// has a target box on the picture. TASKS in unroll/server.py says what each one does.
+const TASKS = {
+  tap: { pictures: [], words: [], boxed: false },
+  cut: { pictures: ["photo", "inside"], words: [], boxed: false },
+  dress: { pictures: ["start"], words: [], boxed: false },
+  reply: { pictures: ["photo"], words: ["name", "says"], boxed: false },
+  drag: { pictures: ["photo", "piece"], words: [], boxed: true },
+  spot: { pictures: ["photo"], words: [], boxed: true },
+};
 const METHOD = "Per pair: votes for A and B (skips are not votes); winner by majority; interval_a = Wilson 95% interval " +
   "for the share of raters preferring A; p_a_better = P(share > 1/2) under a uniform Beta(1,1) prior; " +
   "confidence = max(p_a_better, 1 - p_a_better). Assumes independent votes from one rater population.";
@@ -208,10 +221,57 @@ function checkItem(value, where, media) {
   throw new Problem(400, "invalid_request", `${where}.type: must be one of text, image, audio, video`);
 }
 
+/** `size` numbers from 0 to 100: places on a picture, in percent of its width and height. */
+function checkPoint(value, where, size) {
+  if (!Array.isArray(value) || value.length !== size || value.some((n) => typeof n !== "number" || !(n >= 0 && n <= 100))) {
+    throw new Problem(400, "invalid_request", `${where}: a list of ${size} numbers from 0 to 100 (percent of the picture)`);
+  }
+  return value;
+}
+
+/** How the ad page asks this pair, checked. */
+function checkTask(value, where, media, a, b) {
+  const kind = isObject(value) ? value.type : null;
+  if (typeof kind !== "string" || !Object.hasOwn(TASKS, kind)) {
+    throw new Problem(400, "invalid_request", `${where}: must be an object with a 'type': ${Object.keys(TASKS).join(", ")}`);
+  }
+  const { pictures, words, boxed } = TASKS[kind];
+  const needed = [...pictures, ...words, ...(boxed ? ["box"] : [])];
+  const allowed = ["type", "ask", "right", "lines", ...needed, ...({ tap: ["after"], drag: ["place"] }[kind] || [])];
+  const extra = Object.keys(value).filter((k) => !allowed.includes(k)).sort()[0];
+  if (extra !== undefined) throw new Problem(400, "invalid_request", `${where}: unknown field '${extra}' for a ${kind} task`);
+  const missing = needed.filter((k) => !(k in value)).sort()[0];
+  if (missing !== undefined) throw new Problem(400, "invalid_request", `${where}: a ${kind} task needs '${missing}'`);
+  const want = kind === "tap" ? null : kind === "dress" ? "image" : "text";
+  if (want && (a.type !== want || b.type !== want)) throw new Problem(400, "invalid_request", `${where}: in a ${kind} task 'a' and 'b' must be ${want} items`);
+  const wordsOk = (text, name) => {
+    if (typeof text !== "string" || !text.trim() || [...text].length > LIMITS.task_chars) throw new Problem(400, "invalid_request", `${where}.${name}: 1 to ${LIMITS.task_chars} characters`);
+  };
+  const out = { ...value };
+  for (const name of ["ask", ...words]) if (name in value) wordsOk(value[name], name);
+  if ("lines" in value) {
+    if (!isObject(value.lines) || Object.keys(value.lines).sort().join() !== "a,b") throw new Problem(400, "invalid_request", `${where}.lines: must be an object with 'a' and 'b'`);
+    for (const side of ["a", "b"]) wordsOk(value.lines[side], `lines.${side}`);
+  }
+  if ("right" in value && value.right !== "a" && value.right !== "b") throw new Problem(400, "invalid_request", `${where}.right: "a" or "b", or leave it out`);
+  if ("after" in value && !("right" in value)) throw new Problem(400, "invalid_request", `${where}: 'after' replaces the right picture, so it needs 'right'`);
+  for (const name of [...pictures, "after"]) {
+    if (!(name in value)) continue;
+    out[name] = checkItem(value[name], `${where}.${name}`, media);
+    if (out[name].type !== "image") throw new Problem(400, "invalid_request", `${where}.${name}: must be an image`);
+  }
+  if (boxed) {
+    const [x1, y1, x2, y2] = checkPoint(value.box, `${where}.box`, 4);
+    if (x1 >= x2 || y1 >= y2) throw new Problem(400, "invalid_request", `${where}.box: [left, top, right, bottom], left < right, top < bottom`);
+  }
+  if ("place" in value) checkPoint(value.place, `${where}.place`, 2);
+  return out;
+}
+
 function checkPair(value, where, media) {
   if (!isObject(value)) throw new Problem(400, "invalid_request", `${where}: must be an object with 'a' and 'b'`);
-  const bad = Object.keys(value).filter((k) => !["id", "a", "b", "metadata"].includes(k)).sort()[0];
-  if (bad !== undefined) throw new Problem(400, "invalid_request", `${where}: unknown field '${bad}' (allowed: id, a, b, metadata)`);
+  const bad = Object.keys(value).filter((k) => !["id", "a", "b", "metadata", "task"].includes(k)).sort()[0];
+  if (bad !== undefined) throw new Problem(400, "invalid_request", `${where}: unknown field '${bad}' (allowed: id, a, b, metadata, task)`);
   const id = value.id === undefined || value.id === null ? null : value.id;
   if (id !== null && (typeof id !== "string" || !ID_RE.test(id))) {
     throw new Problem(400, "invalid_request", `${where}.id: 1 to 64 characters from A-Z a-z 0-9 _ . : -, starting with a letter or digit`);
@@ -220,7 +280,9 @@ function checkPair(value, where, media) {
   const meta = value.metadata === undefined ? {} : value.metadata;
   if (!isObject(meta)) throw new Problem(400, "invalid_request", `${where}.metadata: must be an object`);
   if (jsonSize(meta) > LIMITS.pair_metadata_bytes) throw new Problem(400, "invalid_request", `${where}.metadata: larger than ${LIMITS.pair_metadata_bytes} bytes of JSON`);
-  return { id, a: checkItem(value.a, `${where}.a`, media), b: checkItem(value.b, `${where}.b`, media), meta };
+  const a = checkItem(value.a, `${where}.a`, media), b = checkItem(value.b, `${where}.b`, media);
+  const task = value.task === undefined || value.task === null ? null : checkTask(value.task, `${where}.task`, media, a, b);
+  return { id, a, b, meta, task };
 }
 
 function intField(body, name, dflt, lo, hi) {
@@ -245,19 +307,21 @@ function checkIdem(idem) {
 // ------------------------------------------------------------------------------------------------ pages
 // A Windows checkout can give the file CRLF line ends. Browsers turn CRLF into LF before they hash an inline
 // script or style for the Content-Security-Policy, so the page is served, and hashed, with LF only.
-const VOTE_PAGE = VOTE_PAGE_RAW.replace(/\r\n?/g, "\n");
-let pageCache = null;
-async function votePage() {
-  if (!pageCache) {
+const PAGES = { v: VOTE_PAGE_RAW, ad: AD_PAGE_RAW };
+const pageCache = {};
+async function raterPage(name) {
+  if (!pageCache[name]) {
+    const html = PAGES[name].replace(/\r\n?/g, "\n");
     const hashes = async (tag) => {
-      const blocks = [...VOTE_PAGE.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => m[1]);
+      const blocks = [...html.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => m[1]);
       return (await Promise.all(blocks.map(async (b) => `'sha256-${b64(await sha256(b))}'`))).join(" ") || "'none'";
     };
     const csp = `default-src 'none'; script-src ${await hashes("script")}; style-src ${await hashes("style")}; ` +
       "img-src 'self' https: data:; media-src 'self' https:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-    pageCache = { csp };
+    pageCache[name] = { html, csp };
   }
-  return new Response(VOTE_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": pageCache.csp, "Cache-Control": "no-store" } });
+  const { html, csp } = pageCache[name];
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": csp, "Cache-Control": "no-store" } });
 }
 
 const INFO_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -347,7 +411,7 @@ async function route(request, env) {
   if (method === "GET" && path === "/") return new Response(env.REGISTRATION_AUD ? INFO_PAGE.replace("</main>", '<p><a href="/account">Manage your API key</a></p></main>') : INFO_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" } });
   if (method === "GET" && path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   if (method === "GET" && path === "/favicon.ico") return new Response(null, { status: 204 });
-  const voterPage = method === "GET" && /^\/v\/[^/]+$/.test(path);
+  const voterPage = method === "GET" && (/^\/(v|ad)\/[^/]+$/.exec(path) || [])[1];
   if (!path.startsWith("/v1/") && !voterPage && path !== "/account") throw new Problem(404, "not_found", `no route ${method} ${path}. The API lives under /v1 (${DOCS}); vote pages are at /v/<job id>`);
 
   const ip = ipKey(request.headers.get("CF-Connecting-IP") || "");
@@ -367,7 +431,7 @@ async function route(request, env) {
   };
   if (voterPage) {
     if (privatePanel) await panelPerson();
-    return votePage();
+    return raterPage(voterPage);
   }
   const auth = await authenticate(request, env);
   if (auth && env.KEY_LIMIT && !(await env.KEY_LIMIT.limit({ key: auth.owner })).success) {
@@ -533,6 +597,10 @@ export class Job extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS votes (seq INTEGER PRIMARY KEY, pair TEXT NOT NULL, choice TEXT NOT NULL, rater TEXT NOT NULL, ms INTEGER, first TEXT, at REAL NOT NULL, idem TEXT, UNIQUE (pair, rater))");
     this.sql.exec("CREATE INDEX IF NOT EXISTS votes_rater ON votes (rater)");
     this.sql.exec("CREATE INDEX IF NOT EXISTS votes_idem ON votes (idem)");
+    for (const [table, column] of [["pairs", "task"], ["votes", "point"]]) {
+      try { this.sql.exec(`SELECT ${column} FROM ${table} LIMIT 0`); }
+      catch (e) { this.sql.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`); }      // new, or a job made before the ad page
+    }
     const row = this.sql.exec("SELECT v FROM meta WHERE k = 'job'").toArray()[0];
     const counts = new Map();
     for (const r of this.sql.exec("SELECT pair, choice, COUNT(*) AS c FROM votes GROUP BY pair, choice")) {
@@ -585,6 +653,13 @@ export class Job extends DurableObject {
     return item.media_id ? { ...item, url: `${origin}/v1/jobs/${this.mem.job.id}/media/${item.media_id}` } : { ...item };
   }
 
+  /** A stored pair's id, items and task, with an address for every uploaded file. */
+  shown(r, origin) {
+    const out = { id: r.id, a: this.display(JSON.parse(r.a), origin), b: this.display(JSON.parse(r.b), origin) };
+    if (r.task) out.task = Object.fromEntries(Object.entries(JSON.parse(r.task)).map(([k, v]) => [k, isObject(v) && v.type ? this.display(v, origin) : v]));
+    return out;
+  }
+
   mediaKinds() {
     return new Map(this.sql.exec("SELECT id, kind FROM media").toArray().map((r) => [r.id, r.kind]));
   }
@@ -597,10 +672,10 @@ export class Job extends DurableObject {
     }
     const media = this.mediaKinds();
     const checked = pairs.map((p, i) => checkPair(p, `${where}[${i}]`, media));
-    if (this.env.VOTER_MODE === "private" && checked.some(p => p.a.url || p.b.url)) {
+    if (this.env.VOTER_MODE === "private" && checked.some(p => [p.a, p.b, ...Object.values(p.task || {})].some(x => x && x.url))) {
       throw new Problem(400, "invalid_request", "private panels require text or media uploaded to this job");
     }
-    const existing = new Map(this.sql.exec("SELECT id, a, b, metadata FROM pairs").toArray().map((r) => [r.id, r]));
+    const existing = new Map(this.sql.exec("SELECT id, a, b, metadata, task FROM pairs").toArray().map((r) => [r.id, r]));
     const seen = new Set();
     const fresh = [];
     let same = 0;
@@ -610,7 +685,8 @@ export class Job extends DurableObject {
         seen.add(p.id);
         const old = existing.get(p.id);
         if (old) {
-          if (old.a === JSON.stringify(p.a) && old.b === JSON.stringify(p.b) && old.metadata === JSON.stringify(p.meta)) { same++; return; }
+          if (old.a === JSON.stringify(p.a) && old.b === JSON.stringify(p.b) && old.metadata === JSON.stringify(p.meta) &&
+              old.task === (p.task && JSON.stringify(p.task))) { same++; return; }
           throw new Problem(409, "duplicate_pair_id", `${where}[${i}].id: this job already has a different pair '${p.id}'`);
         }
       }
@@ -629,7 +705,8 @@ export class Job extends DurableObject {
         while (taken.has(id)) { n++; id = `p${n}`; }
         taken.add(id);
       }
-      this.sql.exec("INSERT INTO pairs (id, n, a, b, metadata) VALUES (?, ?, ?, ?, ?)", id, n, JSON.stringify(p.a), JSON.stringify(p.b), JSON.stringify(p.meta));
+      this.sql.exec("INSERT INTO pairs (id, n, a, b, metadata, task) VALUES (?, ?, ?, ?, ?, ?)", id, n, JSON.stringify(p.a), JSON.stringify(p.b), JSON.stringify(p.meta),
+        p.task && JSON.stringify(p.task));
       m.pairs.push(id);
     }
     m.job.pair_n = n;
@@ -656,9 +733,7 @@ export class Job extends DurableObject {
         case "get": case "summary": {
           const out = this.summary(m, origin);
           if (op === "get" && url.searchParams.get("include") === "pairs") {
-            out.pairs = this.sql.exec("SELECT * FROM pairs ORDER BY n").toArray().map((r) => ({
-              id: r.id, a: this.display(JSON.parse(r.a), origin), b: this.display(JSON.parse(r.b), origin), metadata: JSON.parse(r.metadata),
-            }));
+            out.pairs = this.sql.exec("SELECT * FROM pairs ORDER BY n").toArray().map((r) => ({ ...this.shown(r, origin), metadata: JSON.parse(r.metadata) }));
           }
           return json(out);
         }
@@ -762,7 +837,8 @@ export class Job extends DurableObject {
   }
 
   voteJson(r) {
-    return { seq: r.seq, pair_id: r.pair, choice: r.choice, rater: r.rater, ms: r.ms, first: r.first, at: iso(r.at) };
+    return { seq: r.seq, pair_id: r.pair, choice: r.choice, rater: r.rater, ms: r.ms, first: r.first, at: iso(r.at),
+      ...(r.point ? { point: JSON.parse(r.point) } : {}) };
   }
 
   page(after, limit) {
@@ -847,8 +923,8 @@ export class Job extends DurableObject {
     }
     if (!this.leases.has(best)) this.leases.set(best, new Map());
     this.leases.get(best).set(rater, now + LEASE_MS);
-    const row = this.sql.exec("SELECT a, b FROM pairs WHERE id = ?", best).one();
-    out.pair = { id: best, a: this.display(JSON.parse(row.a), origin), b: this.display(JSON.parse(row.b), origin), order: Math.random() < 0.5 ? ["a", "b"] : ["b", "a"] };
+    const row = this.sql.exec("SELECT id, a, b, task FROM pairs WHERE id = ?", best).one();
+    out.pair = { ...this.shown(row, origin), order: Math.random() < 0.5 ? ["a", "b"] : ["b", "a"] };
     return json(out);
   }
 
@@ -856,8 +932,8 @@ export class Job extends DurableObject {
     const idem = checkIdem(request.headers.get("Idempotency-Key"));
     const body = await readJson(request);
     if (!isObject(body)) throw new Problem(400, "invalid_request", "the body must be a JSON object");
-    const bad = Object.keys(body).filter((k) => !["pair_id", "choice", "rater", "ms", "first"].includes(k)).sort()[0];
-    if (bad !== undefined) throw new Problem(400, "invalid_request", `unknown field '${bad}' (allowed: pair_id, choice, rater, ms, first)`);
+    const bad = Object.keys(body).filter((k) => !["pair_id", "choice", "rater", "ms", "first", "point"].includes(k)).sort()[0];
+    if (bad !== undefined) throw new Problem(400, "invalid_request", `unknown field '${bad}' (allowed: pair_id, choice, rater, ms, first, point)`);
     const { pair_id: pid, choice } = body;
     const rater = request.headers.get("X-Unroll-Rater") || body.rater;
     if (!["a", "b", "skip"].includes(choice)) throw new Problem(400, "invalid_request", 'choice: "a", "b" or "skip"');
@@ -866,11 +942,12 @@ export class Job extends DurableObject {
     if (ms !== null && (!isInt(ms) || ms < 0 || ms > 3600000)) throw new Problem(400, "invalid_request", "ms: whole milliseconds from 0 to 3600000, or leave it out");
     const first = body.first === undefined || body.first === null ? null : body.first;
     if (first !== null && first !== "a" && first !== "b") throw new Problem(400, "invalid_request", 'first: "a" or "b" (the item shown first), or leave it out');
+    const point = body.point === undefined || body.point === null ? null : JSON.stringify(checkPoint(body.point, "point", 2));
     if (typeof pid !== "string" || !m.pairs.includes(pid)) throw new Problem(404, "pair_not_found", `pair_id: job ${m.job.id} has no pair ${JSON.stringify(pid)}`);
     if (idem) {
       const same = this.sql.exec("SELECT * FROM votes WHERE idem = ?", idem).toArray()[0];
       if (same) {
-        if (same.pair === pid && same.choice === choice && same.rater === rater && same.ms === ms && same.first === first) {
+        if (same.pair === pid && same.choice === choice && same.rater === rater && same.ms === ms && same.first === first && same.point === point) {
           return json({ vote: this.voteJson(same) });
         }
         throw new Problem(422, "idempotency_key_reused", "this Idempotency-Key was already used for a different vote; send a new key for a new vote");
@@ -881,13 +958,13 @@ export class Job extends DurableObject {
     if (m.lastSeq >= LIMITS.votes_per_job) throw new Problem(409, "vote_limit_reached", `a job takes at most ${LIMITS.votes_per_job} votes`);
     const seq = m.lastSeq + 1;
     const at = Date.now();
-    this.sql.exec("INSERT INTO votes (seq, pair, choice, rater, ms, first, at, idem) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", seq, pid, choice, rater, ms, first, at, idem);
+    this.sql.exec("INSERT INTO votes (seq, pair, choice, rater, ms, first, at, idem, point) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", seq, pid, choice, rater, ms, first, at, idem, point);
     m.lastSeq = seq;
     if (!m.counts.has(pid)) m.counts.set(pid, [0, 0, 0]);
     m.counts.get(pid)[{ a: 0, b: 1, skip: 2 }[choice]]++;
     const lease = this.leases.get(pid);
     if (lease) lease.delete(rater);
-    const vote = { seq, pair_id: pid, choice, rater, ms, first, at: iso(at) };
+    const vote = this.voteJson({ seq, pair: pid, choice, rater, ms, first, at, point });
     this.wake();
     if (this.streams.size) {
       const s = this.summary(m, "");

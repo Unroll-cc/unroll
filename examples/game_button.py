@@ -1,10 +1,10 @@
-"""A pretend game with one "Get an extra life" button, to try the vote page the way a player would meet it.
+"""A pretend game with one "Get an extra life" button, to try the ad the way a player would meet it.
 
     python -m unroll serve               (in another terminal: the local server, port 8800)
     python examples/game_button.py       then open the printed address on a phone on the same Wi-Fi
 
-The button opens the vote page with ?questions=4. After 4 answers the page tells the game that the player finished,
-and the game gives the life. A real game does the same from its own code (docs/API.md, "Inside a game").
+The button opens the ad page with ?questions=4. After 4 tasks the page tells the game that the player earned the
+reward, and the game gives the life. A real game does the same from its own code (docs/API.md, "Inside a game").
 Every page load starts a new job, so you can try it again and again. The jobs are deleted when you stop it.
 """
 from __future__ import annotations
@@ -21,17 +21,15 @@ sys.path.insert(0, str(HERE.parent))         # run from a clone without installi
 import unroll  # noqa: E402
 from unroll.server import lan_ip  # noqa: E402
 
-PAIRS = [("armchair_natural", "armchair_glossy"), ("dining_chair_light", "dining_chair_dark"),
-         ("round_chair_whole", "round_chair_broken"), ("puppy_photo", "puppy_neon"),
-         ("storefront_light", "storefront_dark")]
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+from ad_tasks import TASKS  # noqa: E402
+
 jobs: list[unroll.Job] = []
 
 
 def new_job(client: unroll.Client) -> unroll.Job:
-    images = HERE / "images"
-    pairs = [(images / f"{a}.webp", images / f"{b}.webp") for a, b in PAIRS]
-    job = client.judge(pairs, ask="Which looks better?", votes_per_pair=1, ids=[f"{a}-or-{b}" for a, b in PAIRS],
-                       metadata={"example": "game_button"}, ttl_hours=1)
+    job = client.judge(TASKS, votes_per_pair=1, metadata={"example": "game_button"}, ttl_hours=1)
     jobs.append(job)
     threading.Thread(target=print_votes, args=(job,), daemon=True).start()
     return job
@@ -48,8 +46,8 @@ def print_votes(job: unroll.Job) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--url", default=None, help="server (default: as in unroll.Client)")
-    parser.add_argument("--questions", type=int, default=4, choices=range(1, len(PAIRS) + 1),
-                        help="questions per break (default 4)")
+    parser.add_argument("--questions", type=int, default=4, choices=range(1, len(TASKS) + 1),
+                        metavar=f"1-{len(TASKS)}", help="tasks per ad (default 4)")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8810)
     args = parser.parse_args()
@@ -61,13 +59,13 @@ def main() -> None:
                 self.send_error(404)
                 return
             try:
-                link = f"{new_job(client).vote_url}?questions={args.questions}"
+                link = new_job(client).ad_url(args.questions)
             except unroll.UnrollError as e:
                 print(f"no job: {e}", file=sys.stderr)
                 self.send_error(502, "The Unroll server did not answer")
                 return
-            page = (HERE / "game_button.html").read_text(encoding="utf-8").replace("__LINK__", json.dumps(link)[1:-1])
-            body = page.replace("__QUESTIONS__", str(args.questions)).encode()
+            page = (HERE / "game_button.html").read_text(encoding="utf-8")
+            body = page.replace("__LINK__", json.dumps(link)[1:-1]).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))

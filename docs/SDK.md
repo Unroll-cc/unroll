@@ -111,7 +111,9 @@ default client; `unroll.configure(base_url, api_key, timeout=..., retries=...)` 
 
 `unroll.judge(pairs, ask=..., *, votes_per_pair=3, ids=None, metadata=None, ttl_hours=None)`
 
-- **pairs:** each pair is `(a, b)`, `[a, b]`, or `{"a": ..., "b": ..., "id": ..., "metadata": {...}}`.
+- **pairs:** each pair is `(a, b)`, `[a, b]`, or
+  `{"a": ..., "b": ..., "id": ..., "metadata": {...}, "task": {...}}`. A `task` turns the pair into a small game for the
+  [ad page](API.md#tasks); its pictures can be `Path(...)`, bytes or links, like items.
 - **ask:** the question raters see, up to 300 characters. Default: "Which is better?".
 - **votes_per_pair:** how many votes each pair should get, 1 to 100. A pair is not shown again once it has them.
 - **ids:** one id per pair. Default: the dict's `"id"`, otherwise `p1`, `p2`, ...
@@ -145,10 +147,11 @@ that looks like a file name but names no file is sent as text.
 | | |
 |---|---|
 | `job.id`, `job.vote_url`, `job.ask`, `job.votes_per_pair`, `job.metadata`, `job.expires_at` | its fields |
+| `job.ad_url(questions=4)` | the link a game opens: the same job as a full screen ad ([how](API.md#inside-a-game)) |
 | `job.status()` | a `JobStatus`: `state` (`"open"` or `"complete"`), `pairs`, `pairs_complete`, `votes`, `skips` |
 | `job.results()` | a `JobResults`: every pair's result so far (below) |
 | `job.wait(min_votes=None, timeout=None)` | blocks until every pair has `min_votes` votes (default `votes_per_pair`), then returns the results. After `timeout` seconds it raises `unroll.WaitTimeout`, whose `.results` holds the latest results |
-| `job.stream(after=0, *, timeout=None, until_complete=True)` | yields each `Vote` (`seq`, `pair_id`, `choice`, `rater`, `ms`, `first`, `at`) as people cast them. Long-polls; ends when the job is complete or at the timeout |
+| `job.stream(after=0, *, timeout=None, until_complete=True)` | yields each `Vote` (`seq`, `pair_id`, `choice`, `rater`, `ms`, `first`, `point`, `at`) as people cast them. Long-polls; ends when the job is complete or at the timeout |
 | `job.votes(after=0, wait=0)` | one page of votes: `(votes, next_after, state)` |
 | `job.add_pairs(pairs, ids=None)` | adds more pairs to the job |
 | `job.pairs()` | every pair as stored |
@@ -272,8 +275,10 @@ unchecked one.
   proposes pairs of replies, people vote, and it updates from their votes (REINFORCE with a pairwise baseline), round
   after round. It shows the shape of a live loop, not a training recipe, and it uses real votes only: with nobody
   voting, nothing changes.
-- `examples/game_button.py`: a pretend game with one button. It opens the vote page for 4 questions and gives an extra
-  life when the page reports that the player finished ([how](API.md#inside-a-game)).
+- `examples/ad_tasks.py`: thirteen tasks for the ad page (drag, cut, dress up, reply, find it, tap the better one). It
+  makes a job with them and prints its ad link.
+- `examples/game_button.py`: a pretend game with one button. It opens an ad with 4 of those tasks and gives an extra
+  life when the page reports that the player earned it ([how](API.md#inside-a-game)).
 
 ## Tests
 

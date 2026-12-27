@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E0F13">
+<meta name="format-detection" content="telephone=no">
+<title>Ad</title>
+<style>
+/* The Unroll ad: a job's pairs as a full screen rewarded ad inside a game, at /ad/<job id>?questions=4.
+   Served unchanged by `unroll serve` and by the hosted API (api/). docs/API.md: "Inside a game" and "Tasks". */
+:root {
+  --ink: #0E0F13; --blue: #3348FF; --green: #1FA855; --red: #E5383B; --soft: #EEF0FF;
+  --f: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: var(--ink); overflow: hidden; overscroll-behavior: none; }
+body { font: 600 17px/1.3 var(--f); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+       -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+img, video { display: block; -webkit-user-drag: none; }
+p, h1, h2 { margin: 0; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--ink); }
+
+/* one screen: the bar, the question, the picture, the buttons. On a phone held sideways the picture is on the left */
+#ad { position: fixed; inset: 0; overflow: hidden; display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+      grid-template-areas: "bar" "ask" "scene" "keys"; }
+#fill { position: absolute; left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); filter: blur(12px); }
+#bar { grid-area: bar; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+       padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 4px calc(12px + env(safe-area-inset-left)); }
+#bar > div { display: flex; align-items: center; gap: 8px; }
+.chip { height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 16px; background: rgba(14, 15, 19, .72);
+        color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; padding: 0 12px; position: relative; }
+button.chip { width: 32px; padding: 0; }
+button.chip::after { content: ""; position: absolute; inset: -6px -4px; }          /* easier to hit than it looks */
+.chip svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#sound:not(.off) .mute, #sound.off .wave { display: none; }
+
+#ask { grid-area: ask; z-index: 2; pointer-events: none; min-height: calc(2.24em + 16px); padding: 6px 20px 10px; display: grid; place-items: center; text-align: center;
+       font-size: clamp(25px, 7.6vw, 34px); line-height: 1.12; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; color: #fff;
+       text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 1.5px 1.5px var(--ink), -1.5px 1.5px var(--ink),
+                    1.5px -1.5px var(--ink), -1.5px -1.5px var(--ink), 0 4px 0 var(--ink); }
+#ask.long { font-size: clamp(19px, 5.4vw, 25px); }
+#ask.good { color: #A6FFBE; }
+#ask.bad { color: #FFC2BB; }
+#ask.pop { animation: pop .28s ease-out; }
+
+#scene { grid-area: scene; position: relative; min-height: 0; }
+#keys { grid-area: keys; z-index: 2; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 480px; margin: 0 auto;
+        padding: 12px 16px calc(18px + env(safe-area-inset-bottom)); }
+#keys:empty { padding: 0 0 calc(10px + env(safe-area-inset-bottom)); }
+.row { display: flex; gap: 10px; }
+.btn { flex: 1; min-height: 58px; padding: 10px 14px; border-radius: 14px; background: #fff; color: var(--ink); font-size: 20px; font-weight: 700; line-height: 1.2;
+       text-wrap: balance; box-shadow: 0 4px 0 rgba(14, 15, 19, .5); transition: transform .12s, opacity .2s, background-color .15s, color .15s; }
+.btn:active { transform: translateY(3px); }
+.btn.main { background: var(--blue); color: #fff; }
+.on.btn { background: var(--blue); color: #fff; }
+.off.btn { opacity: .45; }
+.done.good .on.btn, .yes.btn { background: var(--green); color: #fff; opacity: 1; }
+.done.bad .on.btn { background: var(--red); }
+
+/* a picture that runs on into the background where it does not reach the edge of the screen */
+.photo { position: absolute; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.photo .pic { position: absolute; inset: 0; -webkit-mask: var(--mx, linear-gradient(#000, #000)), var(--my, linear-gradient(#000, #000)); -webkit-mask-composite: source-in;
+              mask: var(--mx, linear-gradient(#000, #000)), var(--my, linear-gradient(#000, #000)); mask-composite: intersect; }
+.fx { --mx: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.fy { --my: linear-gradient(transparent, #000 5%, #000 95%, transparent); }
+
+/* two to choose from */
+#scene.duel { display: grid; grid-template-rows: 1fr 1fr; }
+.tile { position: relative; min-width: 0; min-height: 0; overflow: hidden; transition: opacity .2s; }
+.tile + .tile { border-top: 3px solid #fff; }
+.tile .photo { transition: transform .22s ease-out; }
+.tile.on .photo { transform: scale(1.05); }
+.tile.off { opacity: .4; }
+.tile::after { content: ""; position: absolute; inset: 0; border: 0 solid var(--blue); pointer-events: none; transition: border-width .12s; }
+.tile.on::after { border-width: 6px; }
+.done.good .tile.on::after, .tile.yes::after { border-width: 6px; border-color: var(--green); }
+.done.bad .tile.on::after { border-color: var(--red); }
+.tile.words { display: grid; background: #fff; }
+.words .txt { width: 100%; max-height: 100%; margin: auto; overflow: auto; padding: 18px 22px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 19px; font-weight: 500; line-height: 1.42; }
+.words .txt.long { font-size: 16px; margin: 0; }
+.words.voice { place-content: center; justify-items: center; gap: 12px; }
+.voice .btn { flex: none; box-shadow: none; }
+.voice .play { width: 72px; border-radius: 50%; min-height: 72px; background: var(--soft); display: grid; place-items: center; }
+.voice .play svg { width: 26px; fill: var(--blue); }
+.voice .play.is-on { background: var(--blue); } .voice .play.is-on svg { fill: #fff; }
+.fail { margin: auto; padding: 16px; color: #fff; text-align: center; }
+
+.cutter .pic + .pic { pointer-events: none; }
+.glide { transition: clip-path .35s ease-in; }
+.knife { position: absolute; left: 0; right: 0; height: 5px; margin-top: -2px; background: #fff; pointer-events: none; }
+.knife svg { position: absolute; left: 50%; top: 50%; width: 52px; margin: -26px; border-radius: 50%; background: var(--blue); border: 4px solid #fff; fill: none;
+             stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.knife.wait { animation: down 1.3s ease-in-out infinite; }
+.cutter { touch-action: none; }
+
+.closet { display: flex; justify-content: center; gap: 12px; }
+.closet button { width: 27%; max-width: 104px; border: 4px solid #fff; border-radius: 12px; overflow: hidden; background: #fff; transition: opacity .2s, border-color .15s; }
+.closet img { width: 100%; height: auto; border-radius: 8px; }
+.closet .on { border-color: var(--blue); }
+.closet .off { opacity: .45; }
+.photo.swap { animation: swap .3s ease-out; }
+
+.bubble { align-self: flex-start; max-width: 88%; padding: 9px 15px; border-radius: 18px 18px 18px 4px; background: #fff; font-size: 18px; text-wrap: pretty; }
+.bubble b { display: block; font-size: 14px; color: #565964; }
+.bubble.me { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: var(--blue); color: #fff; }
+.talk { display: flex; flex-direction: column; gap: 10px; }
+.talk .btn { flex: none; font-size: 18px; min-height: 54px; }
+.fly { animation: fly .25s ease-out; }
+.typing { display: flex; gap: 5px; padding: 15px; }
+.typing i { width: 8px; height: 8px; border-radius: 50%; background: #9aa1b3; animation: dot .8s infinite alternate; }
+.typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+
+.piece { position: absolute; width: 27%; transform: translate(-50%, -50%); touch-action: none; cursor: grab; transition: left .25s, top .25s; }
+.piece::before { content: ""; position: absolute; inset: -18px; }
+.photo .piece img { position: static; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 5px 6px rgba(11, 13, 18, .3)); }
+.piece.held { cursor: grabbing; transition: none; transform: translate(-50%, -50%) scale(1.1) rotate(-5deg); }
+.piece.show { left: 82%; top: 82%; pointer-events: none; transition: none; animation: carry 2.8s ease-in-out infinite; }
+.hand { width: 50px; fill: #fff; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(11, 13, 18, .35)); }
+.piece .hand { position: absolute; width: 46%; left: 48%; top: 52%; }
+.duel .hand { position: absolute; z-index: 1; left: 58%; top: 27%; animation: both 3.2s ease-in-out infinite; }
+.ring { position: absolute; pointer-events: none; overflow: visible; fill: none; stroke: #fff; stroke-width: 10; }
+.ring * + * { stroke: var(--blue); stroke-width: 5; }
+.ring ellipse { stroke-dasharray: 1; animation: draw .5s cubic-bezier(.4, 0, .2, 1); }
+.dot { position: absolute; width: 20px; height: 20px; margin: -10px; border-radius: 50%; background: var(--red); border: 3px solid #fff; pointer-events: none; }
+
+.bit { position: absolute; z-index: 5; left: 0; top: 0; width: 10px; height: 14px; pointer-events: none; }
+
+/* the end, and what is shown when the ad cannot go on */
+#card { position: absolute; inset: 0; z-index: 2; display: none; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: var(--blue); color: #fff; }
+[data-state="end"] #card, [data-state="note"] #card { display: grid; }
+[data-state="note"] #card { background: var(--ink); }
+[data-state="end"] :is(#left, #sound), [data-state="note"] :is(#left, #sound), [data-state="note"] #tick, [data-state="load"] :is(#ask, #scene, #keys, #left) { visibility: hidden; }
+[data-state="note"] #tick, [data-state="note"] #by { display: none; }
+#tick { width: 132px; fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; animation: pop .4s ease-out; }
+#card h2 { font-size: 36px; line-height: 1.1; font-weight: 800; }
+#card p { max-width: 320px; font-weight: 500; }
+#card .btn { flex: none; min-width: 240px; margin-top: 14px; box-shadow: none; }
+#by { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+#by svg { height: 26px; }
+#wait { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .25); border-top-color: #fff; animation: turn .8s linear infinite; }
+#ad:not([data-state="load"]) #wait { display: none; }
+
+dialog { width: min(330px, calc(100vw - 40px)); padding: 24px 20px 20px; border: 0; border-radius: 18px; text-align: center; color: var(--ink); }
+dialog::backdrop { background: rgba(14, 15, 19, .66); }
+dialog h2 { font-size: 23px; line-height: 1.2; font-weight: 800; }
+dialog p { margin: 8px 0 20px; font-weight: 500; line-height: 1.4; color: #565964; }
+dialog .btn { width: 100%; box-shadow: none; }
+dialog .plain { width: 100%; min-height: 46px; margin-top: 6px; color: #565964; }
+
+@media (min-aspect-ratio: 1/1) {
+  #scene.duel { grid-template: 1fr / 1fr 1fr; }
+  .tile + .tile { border-top: 0; border-left: 3px solid #fff; }
+  .duel .hand { left: 26%; top: 60%; animation-name: across; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  #ad { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "bar bar" "scene ask" "scene keys"; }
+  #scene { grid-row: 1 / -1; }
+  #ask { font-size: 28px; min-height: 0; }
+  #ask.long { font-size: 21px; }
+  #keys { padding: 6px 16px calc(14px + env(safe-area-inset-bottom)); padding-right: calc(16px + env(safe-area-inset-right)); gap: 8px; }
+  #keys:empty { padding: 0 0 56px; }
+  .btn { min-height: 52px; font-size: 18px; } .talk .btn { min-height: 46px; font-size: 16px; } .bubble { font-size: 16px; }
+  .closet button { max-width: 78px; }
+  #ad.two { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: "ask" "scene"; }
+  #ad.two #bar { grid-area: 1 / 1; align-self: start; }
+  #ad.two #ask { padding: calc(8px + env(safe-area-inset-top)) 150px 8px; }
+  #ad.two #scene { grid-row: 2; }
+  #ad.two #keys { display: none; }
+  #card { gap: 8px; } #tick { width: 84px; } #by { display: none; }
+}
+@keyframes pop { from { transform: scale(.8); } 60% { transform: scale(1.06); } }
+@keyframes swap { from { transform: scale(1.05); } }
+@keyframes down { 50% { transform: translateY(26px); } }
+@keyframes fly { from { transform: translateY(24px); opacity: .3; } }
+@keyframes dot { to { opacity: .3; transform: translateY(-3px); } }
+@keyframes turn { to { transform: rotate(1turn); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes carry { 0%, 12% { left: 82%; top: 82%; opacity: 1; } 62%, 78% { left: var(--x); top: var(--y); opacity: 1; } 90% { left: var(--x); top: var(--y); opacity: 0; } 91% { left: 82%; top: 82%; opacity: 0; } 100% { left: 82%; top: 82%; opacity: 1; } }
+@keyframes both { 0%, 100% { top: 27%; transform: none; } 12% { top: 27%; transform: scale(.84); } 24%, 40% { top: 27%; transform: none; } 54% { top: 77%; transform: none; } 66% { top: 77%; transform: scale(.84); } 78%, 88% { top: 77%; transform: none; } }
+@keyframes across { 0%, 100% { left: 26%; transform: none; } 12% { left: 26%; transform: scale(.84); } 24%, 40% { left: 26%; transform: none; } 54% { left: 76%; transform: none; } 66% { left: 76%; transform: scale(.84); } 78%, 88% { left: 76%; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; } .piece.show, .duel .hand { display: none; } }
+</style>
+</head>
+<body>
+<main id="ad" data-state="load">
+  <canvas id="fill" aria-hidden="true"></canvas>
+  <header id="bar">
+    <div>
+      <span class="chip">Ad</span>
+      <button class="chip" id="info" type="button" aria-label="About this ad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v9M12 5v.1"/></svg></button>
+      <button class="chip" id="sound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="wave" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="mute" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+    </div>
+    <div>
+      <span class="chip" id="left" aria-live="polite"></span>
+      <button class="chip" id="close" type="button" aria-label="Close ad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </header>
+  <h1 id="ask" aria-live="polite"></h1>
+  <section id="scene"></section>
+  <div id="keys"></div>
+  <section id="card" aria-live="polite">
+    <svg id="tick" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><path d="M31 52l13 13 26-29"/></svg>
+    <h2 id="title"></h2>
+    <p id="text"></p>
+    <button class="btn" id="go" type="button"></button>
+    <div id="by"><svg viewBox="-8.2 -35.2 234 83.5" role="img" aria-label="Unroll"><path d="M0 0V25A15 15 0 0 0 30 25M30 0V40M53.500 40V0M53.500 15A15 15 0 0 1 83.500 15V40M107 0V40M107 13A13 13 0 0 1 124.500 .8M195.500 -27V40M217.500 -27V40" fill="none" stroke="#fff" stroke-width="8.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M173.900 18.700A20 20 0 1 1 155.300 .1" fill="none" stroke="#fff" stroke-width="8.500" stroke-linecap="round"/><circle cx="168.140" cy="5.860" r="6.040" fill="#fff"/></svg></div>
+  </section>
+  <i id="wait" role="status" aria-label="Loading"></i>
+</main>
+<dialog id="sure" aria-labelledby="sureTitle">
+  <h2 id="sureTitle">Close the ad?</h2>
+  <p>You will not get your reward.</p>
+  <button class="btn main" id="stay" type="button">Keep playing</button>
+  <button class="plain" id="leave" type="button">Close ad</button>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle">About this ad</h2>
+  <p>These short tasks come from Unroll. Your answers, how long they took and a random id kept on this phone go to the company that made the tasks.</p>
+  <button class="btn main" id="ok" type="button">OK</button>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const ad = $("ad"), scene = $("scene"), keys = $("keys"), ask = $("ask");
+  const make = (tag, cls, ...kids) => { const n = document.createElement(tag); if (tag === "button") n.type = "button"; if (cls) n.className = cls; n.append(...kids); return n; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const HAND = '<svg class="hand" viewBox="0 0 40 50" aria-hidden="true"><path d="M12 5.500a4 4 0 0 1 8 0V20a3.600 3.600 0 0 1 6.300-.6 3.600 3.600 0 0 1 5.700 1.600 3.400 3.400 0 0 1 5.500 2.700V34c0 8.500-5 13.500-13 13.500-6 0-9.700-2.300-12.700-7L4.300 30.500c-2-3 1.700-6.200 4.400-3.800L12 29.700Z"/></svg>';
+
+  const jobId = location.pathname.split("/").filter(Boolean)[1] || "";
+  const api = "/v1/jobs/" + encodeURIComponent(jobId);
+  const wanted = new URLSearchParams(location.search).get("questions") || "";
+  const total = /^[1-9][0-9]{0,3}$/.test(wanted) ? Number(wanted) : 4;
+  let done = 0;                      // tasks finished and saved on this visit
+
+  /* ---------- the game that opened this page.
+     finished: the player earned the reward. closed: the player left, take the page away. unavailable: nothing to show, take the page away */
+  function tell(status) {
+    const msg = { source: "unroll", status: status, answered: done };
+    try { window.webkit.messageHandlers.unroll.postMessage(msg); } catch (e) { /* not in an iOS app */ }
+    if (window.opener) window.opener.postMessage(msg, "*");                 // a web game that opened this page
+  }
+
+  function randomId(n) {
+    const abc = "abcdefghijkmnpqrstuvwxyz23456789";
+    return Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => abc[b % 32]).join("");
+  }
+  const stored = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch (e) { /* private mode */ } return ""; };
+  let rater = stored("unroll_rater");
+  if (!/^r_[a-z0-9]{12}$/.test(rater)) { rater = "r_" + randomId(12); stored("unroll_rater", rater); }
+
+  /* ---------- sound, made here so there is nothing to load. Phones allow it from the first tap on ---------- */
+  let quiet = stored("unroll_quiet") === "1", ctx = null, out = null;
+  function wake() {
+    if (quiet) return;
+    try {
+      if (!ctx) {
+        if (navigator.audioSession) navigator.audioSession.type = "ambient";    // follows the silent switch, music plays on
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        out = ctx.createGain(); out.gain.value = 0.3; out.connect(ctx.destination);
+      }
+      if (ctx.state !== "running") ctx.resume().catch(() => {});
+    } catch (e) { ctx = null; }
+  }
+  ["pointerup", "click", "keydown"].forEach((e) => document.addEventListener(e, wake, { capture: true, passive: true }));
+  document.addEventListener("visibilitychange", () => { if (document.hidden && ctx) ctx.suspend().catch(() => {}); });
+  function beep(from, at, long, loud, to) {
+    const t = ctx.currentTime + (at || 0), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to || from, t + long);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(loud || 0.5, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + long);
+    o.connect(g).connect(out); o.start(t); o.stop(t + long + 0.02);
+  }
+  const SOUNDS = {
+    tap: () => beep(420, 0, 0.07, 0.45, 680),
+    good: () => { const up = 2 ** ([0, 2, 4, 7][done % 4] / 12); beep(523 * up, 0, 0.2); beep(784 * up, 0.08, 0.34); },
+    bad: () => { beep(233, 0, 0.15, 0.5, 208); beep(175, 0.12, 0.22, 0.5, 150); },
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, i * 0.085, 0.42)),
+  };
+  function sound(name) { if (!quiet && ctx) try { SOUNDS[name](); } catch (e) { /* no sound is better than a broken ad */ } }
+  function showSound() { $("sound").classList.toggle("off", quiet); $("sound").setAttribute("aria-label", quiet ? "Turn sound on" : "Turn sound off"); }
+  $("sound").onclick = () => { quiet = !quiet; stored("unroll_quiet", quiet ? "1" : "0"); showSound(); wake(); sound("tap"); };
+  showSound();
+
+  let finger = null;
+  document.addEventListener("pointerdown", (e) => { finger = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
+  function burst(many, far, at) {
+    if (calm.matches || !ad.animate || !at) return;
+    for (let i = 0; i < many; i++) {
+      const p = make("i", "bit"), turn = Math.random() * 6.283, d = far * (0.45 + Math.random() * 0.75), x = at.x + Math.cos(turn) * d, y = at.y + Math.sin(turn) * d, spin = Math.random() * 500 - 250;
+      p.style.background = ["#3348FF", "#FF3B5C", "#FFC52E", "#1FA855"][i % 4];
+      ad.append(p);
+      p.animate([
+        { transform: `translate(${at.x}px, ${at.y}px) scale(.3)`, opacity: 1, easing: "cubic-bezier(.1, .7, .3, 1)" },
+        { transform: `translate(${x}px, ${y - far * 0.25}px) rotate(${spin}deg)`, opacity: 1, offset: 0.4, easing: "ease-in" },
+        { transform: `translate(${x}px, ${y + far * 0.6}px) rotate(${spin * 1.8}deg) scale(.7)`, opacity: 0 },
+      ], { duration: 700 + Math.random() * 350 }).onfinish = () => p.remove();
+    }
+  }
+
+  /* ---------- the server ---------- */
+  async function getJson(url, opts) {
+    const res = await fetch(url, Object.assign({ cache: "no-store", credentials: "omit" }, opts || {}));
+    let body = null;
+    try { body = await res.json(); } catch (e) { /* not JSON */ }
+    return { status: res.status, ok: res.ok, body: body };
+  }
+  /* the next pair with its pictures loaded, null when there is nothing left. Throws when the network fails */
+  async function fetchTask() {
+    for (let i = 0; ; i++) {
+      let r;
+      try { r = await getJson(`${api}/next?rater=${encodeURIComponent(rater)}`); } catch (e) { r = { status: 0 }; }
+      if (r.ok && r.body) {
+        if (!r.body.pair) return null;
+        const pair = r.body.pair, task = pair.task || { type: "tap" };
+        const files = [pair.a, pair.b, ...Object.values(task)].filter((x) => x && x.type === "image");
+        const pics = {};
+        await Promise.race([Promise.all(files.map((x) => loadImage(x.url).then((im) => { pics[x.url] = im; }))), pause(8000)]);
+        const main = task.photo || task.start;
+        if (main && !pics[main.url]) throw new Error("no picture");
+        return { pair: pair, task: task, pics: pics, ask: task.ask || r.body.job.ask };
+      }
+      if (r.status === 404) return null;
+      if (i >= 3) throw new Error("no answer");
+      await pause(700 * (i + 1));
+    }
+  }
+  function loadImage(url) {
+    return new Promise((ok) => {
+      const im = new Image();
+      im.referrerPolicy = "no-referrer"; im.draggable = false; im.alt = "";
+      im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im));
+      im.onerror = () => ok(null);
+      im.src = url;
+    });
+  }
+  /* true: saved. null: the job has ended. Throws when the network fails */
+  async function save(vote) {
+    const body = JSON.stringify(vote), key = vote.pair_id + "-" + randomId(12);
+    for (let i = 0; ; i++) {
+      let r;
+      try { r = await getJson(api + "/votes", { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: body }); } catch (e) { r = { status: 0 }; }
+      if (r.ok || r.status === 409) return true;
+      if (r.status === 404) return null;
+      if (i >= 3) throw new Error("not saved");
+      await pause(600 * (i + 1));
+    }
+  }
+
+  /* ---------- the picture and the soft copy of it around the edges ---------- */
+  let views = [];                    // {box: the area, photo: the element, im: the picture}
+  function layout() {
+    const W = ad.clientWidth, H = ad.clientHeight, canvas = $("fill"), k = 1 / 6;
+    canvas.width = Math.ceil((W + 80) * k); canvas.height = Math.ceil((H + 80) * k);
+    const g = canvas.getContext("2d");
+    g.fillStyle = views.length ? "#0E0F13" : "#22318C";
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    const side = views.length === 2 && getComputedStyle(scene).gridTemplateColumns.split(" ").length === 2;
+    const edge = views.length === 2 ? views[1].box.getBoundingClientRect() : null;
+    views.forEach((v, n) => {
+      const w0 = v.im.naturalWidth || v.im.videoWidth, h0 = v.im.naturalHeight || v.im.videoHeight, a = v.box.getBoundingClientRect();
+      if (!w0 || !a.width || !a.height) return;
+      const s = Math.min(a.width / w0, a.height / h0), w = w0 * s, h = h0 * s;
+      const x = (a.width - w) / 2, y = (a.height - h) / 2;
+      Object.assign(v.photo.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+      v.photo.classList.toggle("fx", a.left + x > 1 || a.right - x < W - 1);
+      v.photo.classList.toggle("fy", a.top + y > 1 || a.bottom - y < H - 1);
+      // the edge of the picture stretched outwards, so the background goes on where the picture ends
+      g.save();
+      g.beginPath();
+      if (!edge) g.rect(0, 0, canvas.width, canvas.height);
+      else if (side) { const m = (edge.left + 40) * k; n ? g.rect(m, 0, canvas.width, canvas.height) : g.rect(0, 0, m, canvas.height); }
+      else { const m = (edge.top + 40) * k; n ? g.rect(0, m, canvas.width, canvas.height) : g.rect(0, 0, canvas.width, m); }
+      g.clip();
+      // whole pixels: a gap between two parts would show as a dark line
+      const X = Math.round((a.left + x + 40) * k), Y = Math.round((a.top + y + 40) * k), dw = Math.round(w * k), dh = Math.round(h * k), E = 0.1;
+      // before the picture, the picture, after it: [place, size, part of the picture, turned around]
+      const bands = (from, size, all) => [[0, Math.max(0, from), 0, E, true], [from, size, 0, 1, false], [from + size, Math.max(0, all - from - size), 1 - E, E, true]];
+      for (const [px, pw, sx, sw, tx] of bands(X, dw, canvas.width)) for (const [py, ph, sy, sh, ty] of bands(Y, dh, canvas.height)) {
+        if (!pw || !ph) continue;
+        g.save();
+        g.translate(tx ? px + pw : px, ty ? py + ph : py);
+        g.scale(tx ? -1 : 1, ty ? -1 : 1);
+        try { g.drawImage(v.im, sx * w0, sy * h0, sw * w0, sh * h0, 0, 0, pw, ph); } catch (e) { /* the picture did not load */ }
+        g.restore();
+      }
+      g.restore();
+    });
+  }
+  addEventListener("resize", layout);
+  if (window.ResizeObserver) new ResizeObserver(layout).observe(scene);
+
+  /* ---------- one task ---------- */
+  let shownAt = 0, fresh = 0, skipWait = null, run = 0, again = null;
+  [scene, keys].forEach((x) => x.addEventListener("click", (e) => { if (e.detail && performance.now() - fresh < 330) { e.stopPropagation(); e.preventDefault(); } }, true));   // the second half of a double tap
+  function say(text, tone) {
+    ask.className = (text.length > 60 ? "long " : "") + (tone || "");
+    ask.replaceChildren(text);
+    if (tone) { void ask.offsetWidth; ask.classList.add("pop"); }
+  }
+  const words = (item) => item.text;
+  const pic = (t, item, alt) => { const im = t.pics[item.url] || new Image(); im.alt = alt || ""; return im; };
+  function photo(t, item, cls, alt) {
+    const im = pic(t, item, alt), layer = make("div", "pic", im), p = make("div", "photo " + (cls || ""), layer);
+    scene.append(p);
+    views = [{ box: scene, photo: p, im: im }];
+    return p;
+  }
+  function choose(buttons, picked) {
+    buttons.forEach((b, i) => b.addEventListener("click", () => {
+      if (buttons.some((x) => x.classList.contains("on"))) return;
+      buttons.forEach((x, n) => x.classList.add(n === i ? "on" : "off"));
+      picked(i);
+    }));
+  }
+  function follow(el, on) {          // one finger, or the mouse
+    let id = null, x0 = 0, y0 = 0;
+    el.addEventListener("pointerdown", (e) => { if (id !== null || e.button > 0 || !on.start()) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; try { el.setPointerCapture(id); } catch (x) { /* already gone */ } });
+    el.addEventListener("pointermove", (e) => { if (e.pointerId === id) on.move(e.clientX - x0, e.clientY - y0); });
+    const stop = (e) => { if (e.pointerId === id) { id = null; on.end(e.type === "pointercancel"); } };
+    el.addEventListener("pointerup", stop);
+    el.addEventListener("pointercancel", stop);
+  }
+  const inBox = (x, y, b) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3];
+
+  /* every kind draws itself, calls send(choice, point) with the answer, and then over(...) once the player has seen what it did.
+     o: the two sides in the order they are shown */
+  const KINDS = {
+    tap(t, o, send, over) {
+      ad.classList.add("two");
+      scene.className = "duel";
+      const tiles = o.map((s, n) => tile(t, t.pair[s], n));
+      scene.append(...tiles);
+      const hand = make("div"); hand.innerHTML = HAND;
+      const voices = tiles.some((x) => x.classList.contains("voice"));
+      const mine = run;
+      if (!voices) setTimeout(() => { if (mine === run && !ad.classList.contains("done") && !scene.querySelector(".on")) scene.append(hand.firstChild); }, 2500);
+      const hit = voices ? tiles.map((x) => x.querySelector(".take") || x) : tiles;
+      choose(hit, (i) => {
+        scene.querySelectorAll(".hand").forEach((h) => h.remove());
+        scene.querySelectorAll("audio, video").forEach((m) => m.pause());
+        send(o[i]);
+        const r = o.indexOf(t.task.right);
+        if (r >= 0 && t.task.after && views[r]) {
+          const im = pic(t, t.task.after);
+          views[r].photo.querySelector(".pic").replaceChildren(im);
+          tiles[r].classList.remove("off");
+          tiles[r].classList.add("yes");
+        }
+        over(o[i], 1500);
+      });
+    },
+    cut(t, o, send, over) {
+      const p = photo(t, t.task.photo, "cutter"), inside = make("div", "pic", pic(t, t.task.inside));
+      const knife = make("i", "knife wait"); knife.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+      const b = o.map((s) => make("button", "btn", words(t.pair[s])));
+      keys.append(make("div", "row", ...b));
+      let open = 0, base = 0, free = false, choice = "", timer = 0;
+      const show = (k) => { open = k; inside.style.clipPath = `inset(0 0 ${100 - k * 100}% 0)`; knife.style.top = k * 100 + "%"; };
+      const finish = () => {
+        if (!free) return;
+        free = false; clearTimeout(timer);
+        inside.classList.add("glide"); knife.remove(); show(1);
+        const r = o.indexOf(t.task.right);
+        if (r >= 0 && o[r] !== choice) b[r].classList.add("yes");
+        over(choice, 2000);
+      };
+      const mine = run, soon = () => { clearTimeout(timer); timer = setTimeout(() => { if (mine === run) finish(); }, 7000); };      // nobody gets stuck here
+      p.append(inside); show(0);
+      choose(b, (i) => { choice = o[i]; send(choice); sound("tap"); free = true; p.append(knife); show(0.3); say("Now drag down to cut it"); soon(); });
+      follow(p, {
+        start: () => { base = open; if (free) { clearTimeout(timer); knife.classList.remove("wait"); } return free; },
+        move: (dx, dy) => { if (free) { show(clamp(Math.max(open, base + dy / (p.clientHeight * 0.7)), 0, 1)); if (open > 0.92) finish(); } },
+        end: () => { if (!free) return; if (open > 0.5) finish(); else { knife.classList.add("wait"); soon(); } },
+      });
+    },
+    dress(t, o, send, over) {
+      const p = photo(t, t.task.start), all = [...o, "start"].sort(() => Math.random() - 0.5), item = (s) => (s === "start" ? t.task.start : t.pair[s]);
+      const b = all.map((s, n) => { const im = pic(t, item(s)).cloneNode(); const x = make("button", "", im); x.setAttribute("aria-label", "Outfit " + (n + 1)); return x; });
+      keys.append(make("div", "closet", ...b));
+      choose(b, (i) => {
+        const s = all[i];
+        p.querySelector(".pic").replaceChildren(pic(t, item(s)));
+        p.classList.add("swap");
+        send(s === "start" ? "skip" : s, null, all.indexOf("a") < all.indexOf("b") ? "a" : "b");
+        over(s, 1600, s === "start" ? "Bold choice" : "");
+      });
+    },
+    reply(t, o, send, over) {
+      photo(t, t.task.photo);
+      const b = o.map((s) => make("button", "btn", words(t.pair[s]))), talk = make("div", "talk", ...b), mine = run;
+      keys.append(make("p", "bubble", make("b", "", t.task.name), t.task.says), talk);
+      choose(b, async (i) => {
+        send(o[i]); sound("tap");
+        talk.style.height = talk.offsetHeight + "px";
+        talk.replaceChildren(make("p", "bubble me fly", words(t.pair[o[i]])));
+        burst(14, 80, finger);
+        const back = t.task.lines && t.task.lines[o[i]];
+        if (back) {
+          const typing = make("p", "bubble typing", make("i"), make("i"), make("i"));
+          await pause(450); if (mine !== run) return; talk.append(typing);
+          await pause(900); if (mine !== run) return; typing.className = "bubble"; typing.textContent = back; sound("good");
+        }
+        over(null, back ? 1600 : 900);
+      });
+    },
+    drag(t, o, send, over) {
+      const p = photo(t, t.task.photo), box = t.task.box, aim = t.task.place || [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], home = { x: 82, y: 82 };
+      const thing = make("button", "piece", pic(t, t.task.piece)), show = make("i", "piece show", pic(t, t.task.piece).cloneNode());
+      thing.setAttribute("aria-label", t.ask);
+      show.insertAdjacentHTML("beforeend", HAND);
+      show.style.setProperty("--x", aim[0] + "%"); show.style.setProperty("--y", aim[1] + "%");
+      p.append(thing, show);
+      let at = home, from = home, first = null, ended = false;
+      const put = (q) => { at = q; thing.style.left = q.x + "%"; thing.style.top = q.y + "%"; };
+      const drop = (byHand) => {
+        const hit = inBox(at.x, at.y, box);
+        if (!hit && Math.hypot(at.x - home.x, at.y - home.y) < 8) { put(home); show.hidden = false; return; }       // let go at once: not an answer
+        if (!first) first = { choice: hit ? "a" : "b", point: byHand ? [at.x, at.y].map((n) => Math.round(n * 10) / 10) : null };       // the first drop is the answer
+        if (hit) { ended = true; put({ x: aim[0], y: aim[1] }); send(first.choice, first.point); over("a", 1900); }
+        else { say((t.task.lines && t.task.lines.b) || "Try again", "bad"); sound("bad"); put(home); setTimeout(() => { if (!ended && thing.isConnected) { say(t.ask); show.hidden = false; } }, 1300); }
+      };
+      put(home);
+      follow(thing, {
+        start: () => { if (ended) return false; from = at; thing.classList.add("held"); show.hidden = true; say(t.ask); return true; },
+        move: (dx, dy) => { const a = p.getBoundingClientRect(); put({ x: clamp(from.x + dx / a.width * 100, 2, 98), y: clamp(from.y + dy / a.height * 100, 2, 98) }); },
+        end: (lost) => { thing.classList.remove("held"); if (lost) { put(home); show.hidden = false; } else drop(true); },      // a finger the phone takes away is not an answer
+      });
+      thing.addEventListener("click", (e) => { if (!e.detail && !ended) { show.hidden = true; put({ x: aim[0], y: aim[1] }); drop(false); } });     // the keyboard
+    },
+    spot(t, o, send, over) {
+      const p = photo(t, t.task.photo), b = t.task.box, mine = run;
+      let ended = false;
+      p.addEventListener("click", (e) => {
+        if (ended || mine !== run) return;
+        ended = true;
+        const a = p.getBoundingClientRect(), x = clamp((e.clientX - a.left) / a.width * 100, 0, 100), y = clamp((e.clientY - a.top) / a.height * 100, 0, 100), hit = inBox(x, y, b);
+        send(hit ? "a" : "b", [x, y].map((n) => Math.round(n * 10) / 10));
+        const w = (b[2] - b[0]) / 100 * a.width, h = (b[3] - b[1]) / 100 * a.height, ring = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        ring.setAttribute("class", "ring"); ring.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        ring.innerHTML = `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2}" ry="${h / 2}" pathLength="1"/>`.repeat(2);
+        Object.assign(ring.style, { left: b[0] + "%", top: b[1] + "%", width: w + "px", height: h + "px" });
+        p.append(ring);
+        if (!hit) { const d = make("i", "dot"); d.style.left = x + "%"; d.style.top = y + "%"; p.append(d); }
+        over(hit ? "a" : "b", 2000, "", hit);
+      });
+    },
+  };
+  function tile(t, item, n) {
+    const name = "Option " + (n + 1);
+    if (item.type === "text") { const x = make("button", "tile words", make("span", "txt" + (item.text.length > 160 ? " long" : ""), item.text)); return x; }
+    if (item.type === "audio") {
+      const x = make("div", "tile words voice"), play = make("button", "btn play"), take = make("button", "btn main take", "Choose " + (n + 1)), au = make("audio");
+      play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg>'; play.setAttribute("aria-label", "Play sound " + (n + 1));
+      au.preload = "auto"; au.src = item.url;
+      au.onplay = () => { scene.querySelectorAll("audio").forEach((o) => { if (o !== au) o.pause(); }); play.classList.add("is-on"); };
+      au.onpause = au.onended = () => play.classList.remove("is-on");
+      play.onclick = () => (au.paused ? au.play().catch(() => {}) : au.pause());
+      x.append(play, take, au);
+      return x;
+    }
+    const x = make("button", "tile"), layer = make("div", "pic"), p = make("div", "photo", layer);
+    x.setAttribute("aria-label", name);
+    let im;
+    if (item.type === "video") {
+      im = make("video"); im.muted = im.loop = im.autoplay = im.playsInline = true; im.setAttribute("playsinline", ""); im.src = item.url;
+      im.style.width = im.style.height = "100%"; im.onloadeddata = layout;
+    } else im = pic(t, item);
+    if (item.type === "image" && !t.pics[item.url]) { x.append(make("p", "fail", "This picture could not be loaded.")); return x; }
+    layer.append(im); x.append(p);
+    views.push({ box: x, photo: p, im: im });
+    return x;
+  }
+
+  function tasksLeft() { const n = total - done; $("left").textContent = n === 1 ? "1 task left" : n + " tasks left"; }
+  function play(t) {
+    run++;
+    const mine = run;
+    views = []; again = null; scene.className = ""; scene.replaceChildren(); keys.replaceChildren(); ad.classList.remove("two", "done", "good", "bad");
+    say(t.ask); tasksLeft();
+    let saved = null, following = null;
+    const send = (choice, point, first) => {
+      const vote = { pair_id: t.pair.id, choice: choice, rater: rater, ms: Math.min(Math.max(0, Math.round(performance.now() - shownAt)), 3600000), first: first || t.pair.order[0] };
+      if (point) vote.point = point;
+      saved = save(vote).then((ok) => { if (ok) { done++; if (done < total) tasksLeft(); following = done < total ? fetchTask() : Promise.resolve(null); following.catch(() => {}); } return ok; });
+      saved.catch(() => {});
+    };
+    /* side: what the player chose, null when the words are already on the screen */
+    const over = async (side, hold, text, hit) => {
+      const right = hit !== undefined ? hit : t.task.right && side ? side === t.task.right : true;
+      ad.classList.add("done", right ? "good" : "bad");
+      if (side) {
+        const line = text || (t.task.lines && t.task.lines[side]) || (t.task.right ? (right ? "Right" : "Not this one") : "");
+        if (line) say(line, right ? "good" : "bad");
+        sound(right ? "good" : "bad");
+        if (right) burst(18, 95, finger);
+      }
+      await Promise.race([pause(hold), pause(500).then(() => new Promise((ok) => { skipWait = ok; }))]);        // a tap goes on at once
+      skipWait = null;
+      if (mine !== run) return;
+      await go(async () => { const ok = await saved; return ok ? following : null; });
+    };
+    (KINDS[t.task.type] || KINDS.tap)(t, t.pair.order, send, over);
+    ad.dataset.state = "run";
+    layout();
+    if (!calm.matches && done && scene.animate) [scene, keys].forEach((x) => x.animate([{ opacity: 0, transform: "translateX(50px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.2, .8, .3, 1)" }));
+    fresh = shownAt = performance.now();
+  }
+  ad.addEventListener("click", () => { if (skipWait) skipWait(); });
+
+  /* show what `get` brings: another task, or the end. `get` may fail when the network is gone, then the player can try again */
+  async function go(get) {
+    const mine = run, slow = setTimeout(() => { if (mine === run && ad.dataset.state === "run") { ad.dataset.state = "load"; } }, 700);
+    let t;
+    try { t = await get(); } catch (e) {
+      clearTimeout(slow);
+      if (mine !== run) return;
+      again = () => { ad.dataset.state = "load"; go(done < total ? fetchTask : () => null); };
+      card("note", "No connection", "Check the network, then try again.", "Try again", again);
+      if (!done) tell("unavailable");
+      return;
+    }
+    clearTimeout(slow);
+    if (mine !== run) return;
+    if (t) return play(t);
+    if (done) return win();
+    card("note", "No ad right now", "", "", null);
+    tell("unavailable");
+  }
+  function card(state, title, text, button, click) {
+    run++;
+    $("title").textContent = title; $("text").textContent = text; $("text").hidden = !text;
+    $("go").textContent = button; $("go").hidden = !button; $("go").onclick = click;
+    ad.dataset.state = state;
+  }
+  function win() {
+    card("end", "Reward granted", "", "Back to the game", shut);
+    sound("win");
+    const a = $("tick").getBoundingClientRect();
+    burst(44, 170, { x: a.left + a.width / 2, y: a.top + a.height / 2 });
+    tell("finished");
+  }
+  function shut() {
+    tell("closed");
+    // the game takes the page away now. Opened as a plain link, there is no game: say so
+    setTimeout(() => card("note", "The ad is closed", "", "Play again", () => location.reload()), 600);
+  }
+
+  const open = (d) => (d.showModal ? d.showModal() : d.setAttribute("open", "")), hide = (d) => (d.close ? d.close() : d.removeAttribute("open"));
+  $("close").onclick = () => (ad.dataset.state === "run" || (ad.dataset.state === "load" && done) || (ad.dataset.state === "note" && again) ? open($("sure")) : shut());
+  $("stay").onclick = () => hide($("sure"));
+  $("leave").onclick = () => { hide($("sure")); again = null; shut(); };
+  $("info").onclick = () => open($("about"));
+  $("ok").onclick = () => hide($("about"));
+  document.addEventListener("touchstart", () => {}, { passive: true });            // iPhones show the pressed look only when somebody listens
+  document.addEventListener("gesturestart", (e) => e.preventDefault());            // no pinch zoom in an ad
+
+  if (/^j_[a-z0-9]{16}$/.test(jobId)) go(fetchTask);
+  else { card("note", "No ad right now", "", "", null); tell("unavailable"); }
+})();
+</script>
+</body>
+</html>

@@ -18,12 +18,13 @@ The planned source of raters, ad slots in mobile games, is not live, and there a
 
 - [Conventions](#conventions): auth, JSON, errors, idempotency, limits
 - [Items](#items): text, image, audio, video
+- [Tasks](#tasks): drag, cut, dress up, reply, find it
 - Endpoints: [health](#get-v1health), [create a job](#post-v1jobs), [list jobs](#get-v1jobs),
   [get a job](#get-v1jobsid), [add pairs](#post-v1jobsidpairs), [upload a file](#post-v1jobsidmedia),
   [get a file](#get-v1jobsidmediamedia_id), [next pair for a rater](#get-v1jobsidnext),
   [cast a vote](#post-v1jobsidvotes), [read votes (long-poll)](#get-v1jobsidvotes),
   [live stream](#get-v1jobsidstream), [results](#get-v1jobsidresults), [delete](#delete-v1jobsid),
-  [vote page](#get-vid)
+  [vote page](#get-vid), [ad page](#get-adid)
 - [How results are computed](#how-results-are-computed)
 - [Hosted limits](#hosted-limits)
 
@@ -93,7 +94,7 @@ and the SDK are not affected.
 **Idempotency.** Creating a job and casting a vote take an `Idempotency-Key` header (1 to 128 characters). Repeating
 the request with the same key returns the first answer (200 instead of 201) and does not make a second job or vote.
 A key is bound to its request: for a job, the body (compared as JSON, so key order and spacing do not matter); for a
-vote, its pair, choice, rater, `ms` and `first`. The same key with a different request gets 422
+vote, its pair, choice, rater, `ms`, `first` and `point`. The same key with a different request gets 422
 `idempotency_key_reused`, never the first answer. A job's key lasts as long as the job: once it expires or is
 deleted, the key makes a new job. A vote's key is checked within its job.
 Uploading the same bytes to a job again returns the same file. Sending a pair again with the same id and the same
@@ -106,7 +107,7 @@ content is counted as `unchanged`. So every write can be retried safely after a 
 | JSON body | 1,000,000 bytes |
 | one file | 5,000,000 bytes; 50,000,000 per job |
 | pairs | 500 per request, 2000 per job |
-| `ask` | 300 characters; text items 5000; links 2048 |
+| `ask` | 300 characters; text items 5000; links 2048; every text in a [task](#tasks) 120 |
 | `metadata` | 8192 bytes of JSON per job, 2048 per pair |
 | `votes_per_pair` | 1 to 100, default 3 |
 | `ttl_hours` | 1 to 168 (7 days), default 168; then the job and everything in it are deleted |
@@ -127,6 +128,34 @@ Each pair has two items, `a` and `b`:
 loads from there, or the `media_id` of a file uploaded to the job. Accepted files: PNG, JPEG, GIF and WebP images;
 MP3, WAV, Ogg, FLAC, M4A (`audio/mp4`) and WebM sounds; MP4 and WebM videos. SVG, HTML and anything else are refused,
 and the first bytes of every upload must match its `Content-Type`.
+
+## Tasks
+
+A pair can carry a `task`: how the [ad page](#get-adid) asks it. The answer is still `a`, `b` or `skip`, so results work
+the same way. The vote page and `ask` ignore it. `python examples/ad_tasks.py` makes a job with thirteen of them.
+
+```json
+{"id": "hat",
+ "a": {"type": "text", "text": "On the cat"}, "b": {"type": "text", "text": "Somewhere else"},
+ "task": {"type": "drag", "ask": "Drag the hat onto the cat",
+          "photo": {"type": "image", "media_id": "m_..."}, "piece": {"type": "image", "media_id": "m_..."},
+          "box": [20, 0, 79, 74], "place": [51, 23],
+          "lines": {"a": "Perfect. The cat hates it", "b": "That is not where hats go"}}}
+```
+
+| `type` | What the player does | Needs | `a` and `b` |
+|---|---|---|---|
+| `tap` | taps the better one. Optional `after`: a picture that replaces the right one | nothing | any items |
+| `cut` | guesses, then cuts the picture open | `photo`, `inside` | the two guesses, text |
+| `dress` | chooses an outfit. `start` is the silly one it begins with; keeping it is saved as `skip` | `start` | the two outfits, images |
+| `reply` | answers a message | `photo`, `name`, `says` | the two replies, text |
+| `drag` | drags `piece` onto `photo`. Optional `place`: where it comes to rest | `photo`, `piece`, `box` | `a`: the first drop was inside `box`, `b`: it was not |
+| `spot` | taps the right place on `photo` | `photo`, `box` | `a`: the tap was inside `box`, `b`: it was not |
+
+Every type also takes `ask` (the headline; default: the job's `ask`), `lines` (what the ad says after `a` and after `b`)
+and `right` (`"a"` or `"b"`, when one answer is correct). `box` is `[left, top, right, bottom]` and `place` is `[x, y]`,
+in percent of the picture. For `drag` and `spot` the vote also stores the exact `point`. Pictures are image
+[items](#items).
 
 ## `GET /v1/health`
 
@@ -431,6 +460,7 @@ Record one person's answer. No key. Body:
 | `rater` | required | the rater's id, as sent to `next` |
 | `ms` | optional | how long the rater looked before answering, in milliseconds |
 | `first` | optional | the item shown first (`order[0]` from `next`), to check for a position bias |
+| `point` | optional | `[x, y]`: where the rater tapped or dropped, in percent of the picture's width and height |
 
 A rater answers each pair once. Answers 201 with the stored vote; `seq` numbers a job's votes 1, 2, 3, ...
 
@@ -580,14 +610,18 @@ X-Robots-Tag: noindex, nofollow
 
 (This ran before the job was deleted, right after the file download above.)
 
+## `GET /ad/{id}`
+
+The same job as a full screen ad for a mobile game: a few [tasks](#tasks), then "Reward granted". It has what players
+know from other rewarded ads: an "Ad" mark, the number of tasks left, a sound button and a close button that warns
+before the reward is lost. It fills phones held upright or sideways. A pair without a `task` is asked as "tap the better
+one". `?questions=4` sets the number of tasks, any whole number from 1, and 4 is the default. A vote link with
+`?questions=` opens this page too.
+
 ### Inside a game
 
-Add `?questions=4` to a vote link and the page asks 4 questions, shows "Finished", and tells the app that opened it.
-Any whole number from 1 works; without it the page has no limit. "Can't decide" brings another question and does not
-count.
-
-The page sends one message to whatever opened it: an iOS app that shows it in a `WKWebView` with a message handler
-named `unroll`, or a web page that opened it with `window.open`.
+The page sends messages to whatever opened it: an iOS app that shows it in a `WKWebView` with a message handler named
+`unroll`, or a web page that opened it with `window.open`.
 
 ```json
 {"source": "unroll", "status": "finished", "answered": 4}
@@ -595,27 +629,28 @@ named `unroll`, or a web page that opened it with `window.open`.
 
 | `status` | What it means | What the game should do |
 |---|---|---|
-| `finished` | The player is done. `answered` is lower than the number you asked for if the job ran out of pairs. | Give the reward and close the page |
-| `unavailable` | There was nothing to ask, the job has ended, or the network failed | Close the page and offer something else, such as a video ad |
+| `finished` | The player earned the reward. `answered` is lower than the number you asked for if the job ran out of pairs. | Give the reward. Leave the page open: the player closes it |
+| `closed` | The player closed the ad. Without a `finished` before it, they left early. | Close the page |
+| `unavailable` | There was nothing to show, the job has ended, or the network failed at the start | Close the page and offer something else, such as a video ad |
 
 In Swift (not yet run on a device):
 
 ```swift
 let config = WKWebViewConfiguration()
+config.allowsInlineMediaPlayback = true
 config.userContentController.add(self, name: "unroll")      // self: a WKScriptMessageHandler
 let page = WKWebView(frame: view.bounds, configuration: config)
-page.load(URLRequest(url: URL(string: voteURL + "?questions=4")!))
+page.load(URLRequest(url: URL(string: adURL)!))             // https://.../ad/j_...?questions=4
 
 func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
     let status = (message.body as? [String: Any])?["status"] as? String
-    if status == "finished" { giveReward() }
-    closePage()
+    if status == "finished" { giveReward() } else { closePage() }
 }
 ```
 
-The message comes from the player's device, so treat it as a convenience for the game, never as proof for a payout. The
-votes themselves are in the job's [results](#get-v1jobsidresults). `examples/game_button.py` runs the whole flow in a
-browser.
+The messages come from the player's device, so treat them as a convenience for the game, never as proof for a payout.
+The votes themselves are in the job's [results](#get-v1jobsidresults). `examples/game_button.py` runs the whole flow in
+a browser.
 
 The local server also serves a lab page at `/` with every job's vote link and QR code (hosted: a short page about
 the API).

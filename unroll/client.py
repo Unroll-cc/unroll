@@ -31,6 +31,7 @@ HOSTED_URL = "https://api.unroll-pitch.workers.dev"
 LOCAL_URL = "http://127.0.0.1:8800"
 PAIRS_PER_REQUEST = 500
 DEFAULT_ASK = "Which is better?"
+TASK_PICTURES = ("photo", "inside", "start", "piece", "after")
 
 __all__ = ["Client", "HOSTED_URL", "LOCAL_URL", "UnrollError"]
 
@@ -86,9 +87,10 @@ class Client:
               ttl_hours: int | None = None) -> Job:
         """Create a job: people will see each pair with the question `ask` and pick one.
 
-        pairs            each pair is (a, b), [a, b], or {"a": ..., "b": ..., "id": ..., "metadata": {...}}.
+        pairs            each pair is (a, b), [a, b], or {"a": ..., "b": ..., "id": ..., "metadata": {...}, "task": {...}}.
                          An item is text, an image/sound/video (a file path, bytes, or an https URL), or
                          unroll.Text/Image/Audio/Video for an explicit type (rules: unroll/items.py).
+                         "task" is how the ad page asks it, e.g. {"type": "drag", ...} (docs/API.md, "Tasks").
         votes_per_pair   how many votes each pair should get (1 to 100); a pair is not shown again after that
         ids              one id per pair (default: the dict's "id", else "p1", "p2", ...)
         metadata         any JSON object kept with the job (up to 8 KB), e.g. {"step": 120}
@@ -103,7 +105,7 @@ class Client:
         body: dict[str, Any] = {"ask": ask, "votes_per_pair": votes_per_pair, "metadata": metadata or {}}
         if ttl_hours is not None:
             body["ttl_hours"] = ttl_hours
-        uploads = any(isinstance(it, _Media) and it.is_upload for p in prepared for it in (p[1], p[2]))
+        uploads = any(it.is_upload for p in prepared for it in self._files(p))
         first = [] if uploads else [self._pair_json(p, {}) for p in prepared[:PAIRS_PER_REQUEST]]
         data = self._http.json("POST", "/v1/jobs", json_body={**body, "pairs": first}, retry=True,
                                headers={"Idempotency-Key": uuid.uuid4().hex})
@@ -143,28 +145,30 @@ class Client:
     # ------------------------------------------------------------------ helpers
     @staticmethod
     def _prepare(pairs: list[Any], ids: Sequence[str] | None,
-                 taken: Iterable[str] = ()) -> list[tuple[str, Any, Any, dict[str, Any]]]:
-        """Normalise pairs to (id, item a, item b, metadata). Pairs without an id get "p1", "p2", ... skipping
+                 taken: Iterable[str] = ()) -> list[tuple[str, Any, Any, dict[str, Any], dict[str, Any] | None]]:
+        """Normalise pairs to (id, item a, item b, metadata, task). Pairs without an id get "p1", "p2", ... skipping
         ids already used (in this call or in `taken`), so every pair sent has an id and a retry is harmless."""
         if ids is not None and len(ids) != len(pairs):
             raise ValueError(f"ids has {len(ids)} entries for {len(pairs)} pairs")
         rows: list[list[Any]] = []
         for i, p in enumerate(pairs):
             meta: dict[str, Any] = {}
-            pid = None
+            pid = task = None
             if isinstance(p, dict):
-                unknown = set(p) - {"a", "b", "id", "metadata"}
+                unknown = set(p) - {"a", "b", "id", "metadata", "task"}
                 if unknown or "a" not in p or "b" not in p:
-                    raise ValueError(f"pair {i}: a dict pair needs 'a' and 'b' (and may have 'id', 'metadata'); "
+                    raise ValueError(f"pair {i}: a dict pair needs 'a' and 'b' (and may have 'id', 'metadata', 'task'); "
                                      f"got keys {sorted(p)}")
                 a, b, pid, meta = p["a"], p["b"], p.get("id"), dict(p.get("metadata") or {})
+                if p.get("task") is not None:           # its pictures may be files too, like a and b
+                    task = {k: as_item(v) if k in TASK_PICTURES else v for k, v in dict(p["task"]).items()}
             elif isinstance(p, (tuple, list)) and len(p) == 2:
                 a, b = p
             else:
                 raise ValueError(f"pair {i}: expected (a, b) or a dict with 'a' and 'b', got {type(p).__name__}")
             if ids is not None:
                 pid = ids[i]
-            rows.append([None if pid is None else str(pid), as_item(a), as_item(b), meta])
+            rows.append([None if pid is None else str(pid), as_item(a), as_item(b), meta, task])
         used: set[str] = set()
         for r in rows:
             if r[0] is not None:
@@ -180,7 +184,12 @@ class Client:
                     n += 1
                 r[0] = f"p{n}"
                 used.add(r[0])
-        return [(r[0], r[1], r[2], r[3]) for r in rows]
+        return [(r[0], r[1], r[2], r[3], r[4]) for r in rows]
+
+    @staticmethod
+    def _files(p: tuple[Any, ...]) -> list[_Media]:
+        """Every picture, sound or video of a prepared pair: a, b and those in its task."""
+        return [it for it in (p[1], p[2], *(p[4] or {}).values()) if isinstance(it, _Media)]
 
     @staticmethod
     def _item_json(item: Any, media_ids: dict[Any, str]) -> dict[str, Any]:
@@ -194,17 +203,19 @@ class Client:
             return {"type": item.kind, "media_id": media_ids[item]}
         raise TypeError(f"not an item: {item!r}")
 
-    def _pair_json(self, p: tuple[str, Any, Any, dict[str, Any]], media_ids: dict[Any, str]) -> dict[str, Any]:
+    def _pair_json(self, p: tuple[Any, ...], media_ids: dict[Any, str]) -> dict[str, Any]:
         out = {"id": p[0], "a": self._item_json(p[1], media_ids), "b": self._item_json(p[2], media_ids)}
         if p[3]:
             out["metadata"] = p[3]
+        if p[4]:
+            out["task"] = {k: self._item_json(v, media_ids) if k in TASK_PICTURES else v for k, v in p[4].items()}
         return out
 
-    def _send_pairs(self, job: Job, prepared: list[tuple[str, Any, Any, dict[str, Any]]]) -> int:
+    def _send_pairs(self, job: Job, prepared: list[tuple[Any, ...]]) -> int:
         media_ids: dict[Any, str] = {}
         for p in prepared:
-            for item in (p[1], p[2]):
-                if isinstance(item, _Media) and item.is_upload and item not in media_ids:
+            for item in self._files(p):
+                if item.is_upload and item not in media_ids:
                     data, mime = item.read()
                     up = self._http.json("POST", job._path + "/media", data=data, content_type=mime, retry=True)
                     media_ids[item] = up["media_id"]

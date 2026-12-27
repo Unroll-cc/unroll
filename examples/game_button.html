@@ -25,13 +25,13 @@
   <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 86C20 64 10 48 10 33a20 20 0 0 1 40-6 20 20 0 0 1 40 6c0 15-10 31-40 53z"/></svg>
   <div aria-live="polite">
     <h1 id="title">Out of lives</h1>
-    <p id="text">Answer __QUESTIONS__ quick questions to keep playing.</p>
+    <p id="text">Play a short ad to get one more.</p>
   </div>
   <button id="go" type="button">Get an extra life</button>
 </main>
 <script>
 var link = "__LINK__";
-var go = document.getElementById("go"), questions = null;
+var go = document.getElementById("go"), adPage = null;
 
 function show(title, text, button) {
   document.getElementById("title").textContent = title;
@@ -40,18 +40,18 @@ function show(title, text, button) {
   go.onclick = function () { location.reload(); };
 }
 
-go.onclick = function () { questions = window.open(link, "questions"); };
+go.onclick = function () { adPage = window.open(link, "ad"); };
 
 addEventListener("message", function (e) {
-  // only the vote page this game opened, and only its own messages
-  if (!questions || e.source !== questions || e.origin !== new URL(link).origin || !e.data || e.data.source !== "unroll") return;
+  // only the ad this game opened, and only its own messages
+  if (!adPage || e.source !== adPage || e.origin !== new URL(link).origin || !e.data || e.data.source !== "unroll") return;
   if (e.data.status === "finished") {
     document.getElementById("game").className = "has-life";
-    show("You have 1 life", "", "Play again");
-  } else {
-    show("No questions right now", "", "Try again");
+    show("You have 1 life", "", "Play again");           // the reward. The ad stays until the player closes it
+    return;
   }
-  setTimeout(function () { questions.close(); }, 900);      // long enough to read "Finished"
+  if (e.data.status === "unavailable") show("No ad right now", "", "Try again");
+  adPage.close();                                           // "closed" or "unavailable"
 });
 </script>
 </body>

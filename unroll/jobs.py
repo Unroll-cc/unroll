@@ -136,7 +136,8 @@ class JobResults:
 
 @dataclass(frozen=True)
 class Vote:
-    """One vote as stored: choice "a", "b" or "skip"; `first` is the item that was shown first (top or left)."""
+    """One vote as stored: choice "a", "b" or "skip"; `first` is the item that was shown first (top or left); `point`
+    is where on the picture the player tapped or dropped (x, y in percent), for the ad page's drag and spot tasks."""
 
     seq: int
     pair_id: str
@@ -145,11 +146,13 @@ class Vote:
     ms: int | None
     first: str | None
     at: datetime | None
+    point: tuple[float, float] | None = None
 
     @classmethod
     def from_api(cls, d: dict[str, Any]) -> "Vote":
+        point = d.get("point")
         return cls(seq=d["seq"], pair_id=d["pair_id"], choice=d["choice"], rater=d["rater"], ms=d.get("ms"),
-                   first=d.get("first"), at=_time(d.get("at")))
+                   first=d.get("first"), at=_time(d.get("at")), point=(point[0], point[1]) if point else None)
 
 
 @dataclass(frozen=True)
@@ -162,6 +165,7 @@ class Ballot:
     a: dict[str, Any]
     b: dict[str, Any]
     order: tuple[str, str]
+    task: dict[str, Any] | None = None      # how the ad page asks it, if the pair has a task
 
 
 class Job:
@@ -184,13 +188,19 @@ class Job:
     def _path(self) -> str:
         return "/v1/jobs/" + quote(self.id, safe="")
 
+    def ad_url(self, questions: int = 4) -> str:
+        """The same job as a full screen ad for a game: it stops after this many questions and tells the game."""
+        if not 1 <= questions <= 9999:
+            raise ValueError("questions must be from 1 to 9999")
+        return self.vote_url.replace(f"/v/{self.id}", f"/ad/{self.id}") + f"?questions={questions}"
+
     # ------------------------------------------------------------------ reading
     def status(self) -> JobStatus:
         """The job's state and counts."""
         return JobStatus.from_api(self._client._http.json("GET", self._path))
 
     def pairs(self) -> list[dict[str, Any]]:
-        """Every pair as stored: {"id", "a", "b", "metadata"}; uploaded files come with a "url"."""
+        """Every pair as stored: {"id", "a", "b", "metadata"} and "task" if it has one; uploaded files have a "url"."""
         return list(self._client._http.json("GET", self._path, query={"include": "pairs"})["pairs"])
 
     def results(self) -> JobResults:
@@ -259,9 +269,10 @@ class Job:
         if not p:
             return None
         return Ballot(job_id=self.id, ask=d["job"]["ask"], pair_id=p["id"], a=p["a"], b=p["b"],
-                      order=(p["order"][0], p["order"][1]))
+                      order=(p["order"][0], p["order"][1]), task=p.get("task"))
 
-    def vote(self, pair_id: str, choice: str, rater: str, *, ms: int | None = None, first: str | None = None) -> Vote:
+    def vote(self, pair_id: str, choice: str, rater: str, *, ms: int | None = None, first: str | None = None,
+             point: tuple[float, float] | None = None) -> Vote:
         """Record one person's vote: choice "a", "b" or "skip". For your own vote screen; never invent votes.
         One vote per rater per pair (a second one is a ConflictError). Safe to retry: it carries an Idempotency-Key."""
         if choice not in ("a", "b", "skip"):
@@ -271,6 +282,8 @@ class Job:
             body["ms"] = int(ms)
         if first is not None:
             body["first"] = first
+        if point is not None:
+            body["point"] = list(point)
         d = self._client._http.json("POST", self._path + "/votes", json_body=body, retry=True,
                                     headers={"Idempotency-Key": uuid.uuid4().hex})
         return Vote.from_api(d["vote"])
