@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rewarded ad alternative for mobile games and ad networks, Unroll</title>
-<meta name="description" content="Unroll gives players a quick picture task in place of a rewarded video. The player gets the reward, the game is paid for the slot. For studios and ad networks.">
+<meta name="description" content="Players do a quick task in place of a rewarded video and get the same reward. The game gets paid for finished tasks. For mobile game studios and ad networks.">
 <link rel="canonical" href="https://unroll.cc/studios/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Unroll">
 <meta property="og:title" content="Rewarded ad alternative for mobile games and ad networks, Unroll">
-<meta property="og:description" content="Unroll gives players a quick picture task in place of a rewarded video. The player gets the reward, the game is paid for the slot. For studios and ad networks.">
+<meta property="og:description" content="Players do a quick task in place of a rewarded video and get the same reward. The game gets paid for finished tasks. For mobile game studios and ad networks.">
 <meta property="og:url" content="https://unroll.cc/studios/">
 <meta property="og:image" content="https://unroll.cc/assets/share-home.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Unroll logo above an engraving of a crowd looking at paintings">
+<meta property="og:image:alt" content="Unroll logo and the line A reward function made of people, above an engraving of a crowd looking at paintings">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F2F2EE">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -22,7 +22,8 @@
 <link rel="stylesheet" href="/inquiry.css">
 <link rel="stylesheet" href="/docs/docs.css">
 <link rel="stylesheet" href="/pages.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Unroll for game studios and ad networks","url":"https://unroll.cc/studios/","publisher":{"@id":"https://unroll.cc/#org"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Unroll","item":"https://unroll.cc/"},{"@type":"ListItem","position":2,"name":"For game studios","item":"https://unroll.cc/studios/"}]}]}</script>
+<link rel="stylesheet" href="/studios/studios.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Unroll for games and ad networks","url":"https://unroll.cc/studios/","publisher":{"@id":"https://unroll.cc/#org"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Unroll","item":"https://unroll.cc/"},{"@type":"ListItem","position":2,"name":"Games and ad networks","item":"https://unroll.cc/studios/"}]}]}</script>
 </head>
 <body class="docs-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -33,170 +34,128 @@
       <svg viewBox="-8.2 -35.2 234 83.5" aria-hidden="true"><path d="M0 0V25A15 15 0 0 0 30 25M30 0V40M53.5 40V0M53.5 15A15 15 0 0 1 83.5 15V40M107 0V40M107 13A13 13 0 0 1 124.5 .8M173.9 18.7A20 20 0 1 1 155.3 .1M195.5 -27V40M217.5 -27V40"/><circle cx="168.14" cy="5.86" r="6.04"/></svg>
     </a>
     <nav class="top__nav" aria-label="Page">
-      <a class="top__link" href="/#how">How it works</a>
-      <a class="top__link" href="/#quality">Quality</a>
-      <a class="top__link" href="/#uses">Use cases</a>
-      <a class="top__link" href="/studios/">Publishers</a>
-      <a class="top__link" href="/docs/">Docs</a>
+      <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu>Menu</button>
+      <div class="top__links" id="menu">
+        <a class="top__link" href="/#how">How it works</a>
+        <a class="top__link" href="/#ai">AI companies</a>
+        <a class="top__link" href="/studios/" aria-current="page">Games and ad networks</a>
+        <a class="top__link" href="/team/">Team</a>
+        <a class="top__link" href="/docs/">Docs</a>
+      </div>
       <a class="top__cta" href="mailto:hello@unroll.cc" data-open-inq="publisher"><span class="top__cta-long">Talk to us</span><span class="top__cta-short">Talk to us</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
     </nav>
   </div>
 </header>
 
-<main class="docs-band" id="main">
-  <div class="frame pg">
-    <div class="pg-hero">
-      <div class="pg-hero__say">
-        <h1>A rewarded ad that players finish by tapping.</h1>
-        <p class="lead">Players see two pictures, tap the one that looks better, and get their reward. AI companies use the answers to teach their models what people like. The game is paid for the slot, as with any rewarded ad.</p>
-        <div class="pg-acts"><a class="btn" href="mailto:hello@unroll.cc" data-open-inq="publisher"><span>Talk to us about a pilot</span><i class="btn__tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></i></a></div>
-      </div>
-      <div class="pg-task" data-task>
-        <p class="pg-task__q" id="task-q">Which chair looks more natural?</p>
-        <div class="pg-task__pair" role="group" aria-labelledby="task-q">
-          <button type="button" data-side="left" aria-pressed="false" aria-label="Left, an oak armchair with mustard fabric in soft daylight"><img src="/assets/examples/c2_a_n03.webp" width="720" height="507" alt=""></button>
-          <button type="button" data-side="right" aria-pressed="false" aria-label="Right, a glossy armchair with harsh yellow highlights"><img src="/assets/examples/c2_g_n03.webp" width="720" height="507" alt=""></button>
-        </div>
-        <p class="pg-task__say" role="status" data-say>Tap one to try it.</p>
-      </div>
-    </div>
+<main class="st" id="main">
 
-    <div class="pg-body pg-body--split">
-      <section class="doc-sec">
-        <h2>What the player gets</h2>
-        <div>
-        <ul class="doc-list">
-          <li>The same reward as for a video ad.</li>
-          <li>A short task in place of a long video. One answer takes about a second.</li>
-          <li>No trip to an app store. The player stays in your game.</li>
-          <li>A choice. The task starts when the player taps the reward button.</li>
-        </ul>
-        </div>
-      </section>
-      <section class="doc-sec">
-        <h2>What the studio gets</h2>
-        <div>
-        <ul class="doc-list">
-          <li>Payment per 1,000 finished breaks. We agree the rate with you before a pilot starts, because video pays very different amounts in different countries.</li>
-          <li>A rewarded format that does not advertise other games to your players.</li>
-          <li>Something to offer when no video ad loads.</li>
-        </ul>
-        <p>You keep your video ads. In a pilot, a small share of players sees the task and everyone else sees video, so you can compare the two.</p>
-        </div>
-      </section>
-      <section class="doc-sec">
-        <h2>What a pilot needs</h2>
-        <div>
-        <ul class="doc-list">
-          <li>One game made for adults that already has a rewarded button.</li>
-          <li>Players in Europe or emerging markets, where we are starting.</li>
-          <li>A developer on your side. There is no SDK to download yet, so we connect the button together.</li>
-        </ul>
-        <p>Tell us your game engine, your mediation platform, your main countries and how many rewarded ads you show in a month.</p>
-        </div>
-      </section>
-      <section class="doc-sec">
-        <h2>What players are asked</h2>
-        <div>
-        <p>Everyday things such as rooms, products, drawings and page designs. We do not ask players to judge how real people look. Some questions have a known answer, which shows us who is paying attention and who is tapping at random.</p>
-        </div>
-      </section>
-      <section class="doc-sec" id="ad-networks">
-        <h2>For ad networks</h2>
-        <div>
-        <p>Label tasks can be a new kind of rewarded demand for your publishers. The buyer is an AI company that needs answers from people, so a task does not depend on app install budgets.</p>
-        <p>We want to test this with networks that reach game players in Europe and emerging markets. Tell us which rewarded formats you accept, and we will fit the test to them.</p>
-        <div class="pg-acts"><a class="btn" href="mailto:hello@unroll.cc" data-open-inq="publisher"><span>Talk to us as a network</span><i class="btn__tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></i></a></div>
-        </div>
-      </section>
-      <section class="doc-sec">
-        <h2>Read before you decide</h2>
-        <div>
-        <ul class="pg-links">
-          <li><a href="/guides/labeling-task-instead-of-rewarded-ad/">Can a short labeling task replace a rewarded ad?</a></li>
-          <li><a href="/guides/rewarded-video-alternatives/">What can you put in a rewarded slot besides video?</a></li>
-          <li><a href="/guides/rewarded-ad-no-fill/">Rewarded ad has no fill. What should the player see?</a></li>
-        </ul>
-        </div>
-      </section>
-    </div>
+<section class="st-hero" id="top" aria-labelledby="st-h">
+  <h1 id="st-h"><span>Players share <br>their&nbsp;taste.</span> <span>You <br>get&nbsp;paid.</span></h1>
+  <div class="st-hero__player"><p>In place of a video ad, or when no video is ready, a player does a quick&nbsp;task.</p></div>
+  <div class="st-hero__game">
+    <p>AI companies pay for it, because they want AI that people&nbsp;like.</p>
+    <p class="st-acts"><a class="btn" href="mailto:hello@unroll.cc" data-open-inq="publisher"><span>Talk to us</span><i class="btn__tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></i></a><a class="link" href="/try/?from=games">Play an example</a></p>
   </div>
+  <div class="st-hero__hands"><div class="st-hands" data-ask>
+    <div class="st-screen" role="group" aria-label="An example task, as a player sees it">
+      <div class="ask"><b>Which horse looks&nbsp;better?</b>
+        <a href="/try/?from=games" aria-label="The horse with very short legs"><img src="/assets/world/studios-w-short-520.webp" width="520" height="359" alt=""></a>
+        <a href="/try/?from=games" aria-label="The horse with normal legs"><img src="/assets/world/studios-r-heavy-520.webp" width="520" height="431" alt=""></a>
+        <i>3 of 3</i></div>
+      <div class="won" aria-live="polite"><b>Here is your&nbsp;reward.</b><span class="life"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5C5 15.5 2.5 12.4 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.8-2.5 6.9-9.5 12.9z"/></svg><em>1 life</em></span><a href="/try/?from=games">Play an example</a></div>
+    </div>
+    <img src="/assets/world/studios-hands-1814.webp" srcset="/assets/world/studios-hands-900.webp 900w, /assets/world/studios-hands-1814.webp 1814w" sizes="(max-aspect-ratio: 1/1) 180vw, 68vw" width="1814" height="1899" alt="Two hands hold a phone. On its screen is a task with two drawings of a horse" fetchpriority="high">
+  </div></div>
+</section>
+
+<section class="st-task st-blue" aria-labelledby="st-task-h">
+  <div class="st-task__say"><h2 id="st-task-h">A quick task, then the same&nbsp;reward.</h2>
+    <p>Players tap, drag, listen or compare. They start from your reward button and can stop at any&nbsp;time.</p></div>
+  <ol class="deal">
+    <li style="--i:0;--r:-1.6deg"><div role="group" aria-label="A task where the player drags a hat onto a horse"><b>Drag the hat to its&nbsp;place.</b><span class="dragp"><span class="drag"><img class="drag__h" src="/assets/world/studios-r-heavy-520.webp" width="520" height="431" alt="" draggable="false"><svg class="drag__way" viewBox="0 0 520 431" aria-hidden="true"><path d="M88 -190Q270 -190 452 -31"/></svg><span class="drag__hat"><img src="/assets/world/task-hat.webp" width="560" height="433" alt="" draggable="false"></span></span></span></div></li>
+    <li style="--i:1;--r:1.2deg"><div><b>Which reply sounds&nbsp;better?</b><p>I just missed my&nbsp;train.</p><span class="o t on">Oh no. Is there another one&nbsp;today?</span><span class="o t">A train is a vehicle that runs on&nbsp;rails.</span></div></li>
+    <li style="--i:2;--r:-.8deg"><div><b>Tap what looks&nbsp;odd.</b><span class="see"><img src="/assets/world/studios-w-neck-418.webp" width="418" height="520" alt="A horse with a neck as long as a giraffe’s, the player taps the neck"><i aria-hidden="true"></i></span></div></li>
+    <li style="--i:3;--r:1.8deg"><div class="got"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5C5 15.5 2.5 12.4 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.8-2.5 6.9-9.5 12.9z"/></svg><b>1 life</b></div></li>
+  </ol>
+</section>
+
+<section class="st-slot st-paper" id="empty-slots" aria-labelledby="st-slot-h">
+  <div class="st-slot__say"><h2 id="st-slot-h">No&nbsp;video&nbsp;ready? Show&nbsp;a&nbsp;task.</h2>
+    <p>Sometimes no video ad is ready, and the button for the reward goes gray. With a task the button works, and you get paid for a moment that earns nothing&nbsp;today.</p></div>
+  <div class="slot"><figure class="slot__ph"><figcaption>Without a task</figcaption><div class="slot__s"><b>You are out of&nbsp;lives.</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5C5 15.5 2.5 12.4 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.8-2.5 6.9-9.5 12.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5C5 15.5 2.5 12.4 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.8-2.5 6.9-9.5 12.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5C5 15.5 2.5 12.4 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.8-2.5 6.9-9.5 12.9z"/></svg></span><i>No video right&nbsp;now</i></div></figure><figure class="slot__ph slot__ph--on"><figcaption>With a task</figcaption><div class="slot__s"><b>You are out of&nbsp;lives.</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5C5 15.5 2.5 12.4 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.8-2.5 6.9-9.5 12.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5C5 15.5 2.5 12.4 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.8-2.5 6.9-9.5 12.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5C5 15.5 2.5 12.4 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.8-2.5 6.9-9.5 12.9z"/></svg></span><i>Do a quick&nbsp;task</i></div></figure></div>
+</section>
+
+<section class="st-pay" aria-labelledby="st-pay-h">
+  <h2 id="st-pay-h">You get paid for finished&nbsp;tasks.</h2>
+  <p>A task is what a player does for one&nbsp;reward.</p>
+  <div class="hold"><img src="/assets/world/studios-palm-1042.webp" srcset="/assets/world/studios-palm-520.webp 520w, /assets/world/studios-palm-1042.webp 1042w" sizes="(max-aspect-ratio: 1/1) 125vw, 50vw" width="1042" height="2157" alt="" loading="lazy">
+    <div class="rate"><b>One rate for</b><strong>1,000</strong><span>finished tasks</span><small>We agree on it before we&nbsp;start.</small></div>
+    <img class="thumb" src="/assets/world/studios-thumb-84.webp" width="84" height="132" alt="" loading="lazy"></div>
+</section>
+
+<section class="st-few st-blue" aria-labelledby="st-few-h">
+  <div class="st-few__say"><h2 id="st-few-h">Start with a few <span class="of">of</span> your&nbsp;players.</h2>
+    <p>First, a small group of players gets tasks. Everyone else sees video as&nbsp;before. You compare the income per player and how many players come&nbsp;back.</p></div>
+  <div class="ride"><picture><img src="/assets/world/studios-carriage-2300.webp" srcset="/assets/world/studios-carriage-1300.webp 1300w, /assets/world/studios-carriage-2300.webp 2300w" sizes="(max-aspect-ratio: 1/1) 200vw, 100vw" width="2300" height="1316" alt="A train carriage full of people on their phones. Two of them are lit" loading="lazy"></picture>
+    <img class="granny" src="/assets/world/studios-granny-574.webp" srcset="/assets/world/studios-granny-287.webp 287w, /assets/world/studios-granny-574.webp 574w" sizes="(max-aspect-ratio: 1/1) 48vw, 24vw" width="574" height="850" alt="" loading="lazy"><img class="woman" src="/assets/world/studios-woman-580.webp" srcset="/assets/world/studios-woman-290.webp 290w, /assets/world/studios-woman-580.webp 580w" sizes="(max-aspect-ratio: 1/1) 48vw, 24vw" width="580" height="865" alt="" loading="lazy"></div>
+</section>
+
+<section class="st-nets st-paper" aria-labelledby="st-nets-h">
+  <h2 id="st-nets-h">What stays the&nbsp;same</h2>
+  <div class="bus"><picture><source media="(max-aspect-ratio: 1/1), (max-width: 34.99rem), (max-width: 63.9rem) and (min-height: 35.01rem)" srcset="/assets/world/studios-bus-tall-840.webp 840w, /assets/world/studios-bus-tall-1140.webp 1140w, /assets/world/studios-bus-tall-1500.webp 1500w" sizes="100vw" width="1500" height="1380"><img src="/assets/world/studios-bus-1500.webp" srcset="/assets/world/studios-bus-1500.webp 1500w, /assets/world/studios-bus-2100.webp 2100w" sizes="100vw" width="1500" height="900" alt="An old print of tired passengers who sit side by side in an omnibus, under its large empty windows" loading="lazy"></picture>
+    <div class="bus__say">
+  <ul class="st-three">
+    <li><b>Your video ads&nbsp;stay.</b>When we have no task, the button plays a video as&nbsp;usual.</li>
+    <li><b>Your rewards&nbsp;stay.</b>You choose what the player gets, as with a video&nbsp;ad.</li>
+    <li><b>Your players&nbsp;stay.</b>After the task they are back in your&nbsp;game.</li>
+    <li><b>Their names stay with&nbsp;them.</b>We do not ask for a name, an email or an advertising&nbsp;ID.</li>
+  </ul></div></div>
+</section>
+
+<section class="st-need" id="need" aria-labelledby="st-need-h">
+  <h2 id="st-need-h">What you&nbsp;need</h2>
+  <ul class="ticket">
+    <li><b>If you have a&nbsp;game</b>It needs a button that gives a reward for watching a video&nbsp;ad.</li>
+    <li><b>If you run an ad&nbsp;network</b>You choose the places for tasks. The ones where no video loads are a good place to&nbsp;start.</li>
+    <li><b>Both need one developer</b>A task is a web page that opens inside the game. There is no SDK to add, and we connect it with&nbsp;you.</li>
+  </ul>
+</section>
+
+<section class="st-note st-blue" id="note" aria-labelledby="st-note-h">
+  <div class="st-note__say">
+  <h2 id="st-note-h">Tell us about you.</h2>
+  <div class="note-us" data-note role="group" aria-labelledby="st-note-h">
+    <div class="note-who" role="group" aria-label="Who are you"><button type="button" aria-pressed="true" data-who="game">We make a game</button><button type="button" aria-pressed="false" data-who="net">We run an ad network</button></div>
+    <p data-as="game">Our game is <span><input type="text" name="g-name" data-say="Our game is %." aria-label="Name of the game" placeholder="name" style="--w:4em" maxlength="120" autocomplete="off">.</span> It is made with <span><input type="text" name="g-engine" data-say="It is made with %." aria-label="Game engine" placeholder="game engine" style="--w:6.6em" maxlength="120" autocomplete="off">.</span> Its video ads come from <span><input type="text" name="g-ads" data-say="Its video ads come from %." aria-label="Where the video ads come from" placeholder="ad network" style="--w:6.2em" maxlength="120" autocomplete="off">.</span> Most <span class="of">of</span> our players are in <span><input type="text" name="g-where" data-say="Most of our players are in %." aria-label="Main countries" placeholder="countries" style="--w:5.2em" maxlength="120" autocomplete="off">.</span> We show about <input type="text" name="g-count" data-say="We show about % rewarded ads a month." aria-label="Rewarded ads in a month" placeholder="number" style="--w:4.4em" maxlength="30" inputmode="numeric" autocomplete="off"> rewarded ads a&nbsp;month.</p>
+    <p data-as="net" hidden>We are <span><input type="text" name="n-name" data-say="We are %." aria-label="Name of the ad network" placeholder="name" style="--w:4em" maxlength="120" autocomplete="off">.</span> We work with about <input type="text" name="n-games" data-say="We work with about % games." aria-label="Number of games" placeholder="number" style="--w:4.4em" maxlength="30" inputmode="numeric" autocomplete="off"> games. Most <span class="of">of</span> the players are in <span><input type="text" name="n-where" data-say="Most of the players are in %." aria-label="Main countries" placeholder="countries" style="--w:5.2em" maxlength="120" autocomplete="off">.</span> We show about <input type="text" name="n-count" data-say="We show about % rewarded ads a month." aria-label="Rewarded ads in a month" placeholder="number" style="--w:4.4em" maxlength="30" inputmode="numeric" autocomplete="off"> rewarded ads a&nbsp;month.</p>
+  </div>
+  <a class="btn btn--paper btn--try" href="mailto:hello@unroll.cc" data-open-inq="publisher" data-note-send><span class="btn__label"><b>Talk to us</b><small>Write to the founders</small></span><i class="btn__tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></i></a>
+  </div>
+  <img class="lady" src="/assets/world/studios-lady-1300.webp" srcset="/assets/world/studios-lady-700.webp 700w, /assets/world/studios-lady-1300.webp 1300w" sizes="(max-aspect-ratio: 1/1) 100vw, 48vw" width="1300" height="1495" alt="A woman in an old print reads a letter" loading="lazy">
+</section>
+
+<section class="st-read" aria-labelledby="st-read-h">
+  <h2 id="st-read-h">Guides</h2>
+  <ul>
+    <li><a href="/guides/labeling-task-instead-of-rewarded-ad/">Can a short labeling task replace a rewarded&nbsp;ad?</a></li>
+    <li><a href="/guides/rewarded-video-alternatives/">What can you put in a rewarded slot besides&nbsp;video?</a></li>
+    <li><a href="/guides/rewarded-ad-no-fill/">Rewarded ad has no fill. What should the player&nbsp;see?</a></li>
+  </ul>
+</section>
+
 </main>
 
 <footer class="foot" data-theme="deep" aria-labelledby="foot-h">
   <h2 class="visually-hidden" id="foot-h">Unroll</h2>
   <div class="frame">
     <div class="foot__base">
-      <p class="foot__legal"><span>© 2026 Unroll</span><a href="/">Overview</a><a href="/studios/">For game studios</a><a href="/guides/">Guides</a><a href="mailto:hello@unroll.cc">hello@unroll.cc</a><a href="#privacy" data-open-legal="privacy">Privacy</a><a href="#terms" data-open-legal="terms">Terms</a></p>
+      <p class="foot__legal"><span>© 2026 Unroll</span><a href="/">Home</a><a href="/studios/">Games and ad networks</a><a href="/guides/">Guides</a><a href="/docs/">Docs</a><a href="/team/">Team</a><a href="mailto:hello@unroll.cc">hello@unroll.cc</a><a href="#privacy" data-open-legal="privacy">Privacy</a><a href="#terms" data-open-legal="terms">Terms</a></p>
+      <p class="foot__credits">The omnibus is a print by Honoré Daumier, engraved by Charles Maurand, 1864, from the Cleveland Museum of Art. The woman with the letter is a print by Gilles Demarteau after Jean Baptiste Huet, 18th century, from the Rijksmuseum. Both are public domain, and we changed the colors and made the omnibus windows taller. The other pictures are made with&nbsp;AI.</p>
     </div>
   </div>
 </footer>
 
-<dialog class="inq" id="inq-dialog" data-theme="paper" aria-labelledby="inq-h">
-  <div class="inq__bar">
-    <span>Unroll · Direct to founders</span>
-    <button class="inq__close" type="button" data-inq-close>Close</button>
-  </div>
-  <div class="inq__body">
-    <h2 class="inq__h" id="inq-h">Work with Unroll.</h2>
-    <p class="inq__sub">Send a note below or email <a href="mailto:hello@unroll.cc">hello@unroll.cc</a> directly.</p>
-    <div class="inq__tracks" role="group" aria-label="Inquiry type">
-      <button class="inq__track is-on" type="button" data-inq-track="ai_lab">AI lab / model team</button>
-      <button class="inq__track" type="button" data-inq-track="publisher">Game studio / ad network</button>
-      <button class="inq__track" type="button" data-inq-track="general">General</button>
-    </div>
-    <form id="inq-form" novalidate>
-      <input type="hidden" name="track" value="ai_lab" data-inq-track-val>
-      <div class="inq__hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
-      <div class="inq__row">
-        <div class="inq__field">
-          <label for="inq-name">Name</label>
-          <input id="inq-name" name="name" type="text" required autocomplete="name" placeholder="Your name">
-        </div>
-        <div class="inq__field">
-          <label for="inq-email">Work email</label>
-          <input id="inq-email" name="email" type="email" required autocomplete="email" placeholder="you@company.ai">
-        </div>
-      </div>
-      <div class="inq__field">
-        <label for="inq-company" data-inq-company-label>AI lab or company</label>
-        <input id="inq-company" name="company" type="text" autocomplete="organization" placeholder="Company or research team">
-      </div>
-      <div class="inq__field">
-        <label for="inq-details" data-inq-details-label>What model are you training or evaluating?</label>
-        <textarea id="inq-details" name="details" required placeholder="Share your modality (image, 3D, video, UI, voice), approximate volume, or timeline."></textarea>
-      </div>
-      <div class="inq__foot">
-        <button class="inq__submit" type="submit" data-inq-submit>Send message</button>
-        <span class="inq__note">Replies from hello@unroll.cc</span>
-      </div>
-      <div class="inq__msg" role="status" aria-live="polite" data-inq-msg></div>
-    </form>
-  </div>
-</dialog>
-
-<dialog class="inq" id="legal-dialog" data-theme="paper" aria-labelledby="legal-h">
-  <div class="inq__bar">
-    <span data-legal-k>Unroll · Legal</span>
-    <button class="inq__close" type="button" data-legal-close>Close</button>
-  </div>
-  <div class="inq__body">
-    <h2 class="inq__h" id="legal-h">Privacy</h2>
-    <div data-legal-body></div>
-  </div>
-</dialog>
-
 <script src="/inquiry.js"></script>
-<script>
-(() => {
-  const task = document.querySelector('[data-task]');
-  const say = task.querySelector('[data-say]');
-  const options = [...task.querySelectorAll('button')];
-  options.forEach((b) => b.addEventListener('click', () => {
-    options.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-    say.textContent = 'Done. In a game, the reward comes now.';
-  }));
-})();
-</script>
+<script src="/studios/studios.js"></script>
 </body>
 </html>

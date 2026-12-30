@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F2EE">
+<title>What a player sees, Unroll</title>
+<meta name="description" content="Be the player. Do a quick task in place of a video ad and get your card.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Unroll">
+<meta property="og:title" content="What a player sees, Unroll">
+<meta property="og:description" content="Be the player. Do a quick task in place of a video ad and get your card.">
+<meta property="og:url" content="https://unroll.cc/try/">
+<meta property="og:image" content="https://unroll.cc/assets/share-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Unroll logo and the line A reward function made of people, above an engraving of a crowd looking at paintings">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/Gloock-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="try.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body data-state="game" style="--gl:.023;--gw:.494">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.5C5 15.5 2.5 12.4 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.8-2.5 6.9-9.5 12.9z"/></symbol>
+  <symbol id="spade" viewBox="0 0 24 24"><path d="M12 2C9 7 3 9.6 3 14.2A4.3 4.3 0 0 0 10.7 17c-.2 2-.9 3.6-2.2 5h7c-1.3-1.4-2-3-2.2-5A4.3 4.3 0 0 0 21 14.2C21 9.6 15 7 12 2z"/></symbol>
+</svg>
+
+<div class="big" aria-hidden="true"><svg class="big__line"><text data-big>7</text></svg><svg class="big__ink"><text data-big>7</text></svg></div>
+<div class="flood" data-flood aria-hidden="true"><svg><text data-big>7</text></svg></div>
+
+<header class="bar">
+  <a class="logo" href="/" aria-label="Unroll, home">
+    <svg viewBox="-8.2 -35.2 234 83.5" aria-hidden="true"><path d="M0 0V25A15 15 0 0 0 30 25M30 0V40M53.5 40V0M53.5 15A15 15 0 0 1 83.5 15V40M107 0V40M107 13A13 13 0 0 1 124.5 .8M173.9 18.7A20 20 0 1 1 155.3 .1M195.5 -27V40M217.5 -27V40"/><circle cx="168.14" cy="5.86" r="6.04"/></svg>
+  </a>
+  <div class="bar__links"><a class="link" href="/" data-back>Back to Unroll</a><a class="link link--talk" href="/#access">Get early access</a></div>
+</header>
+
+<main class="stage" id="main">
+  <div class="words" data-say>
+    <h1 tabindex="-1" data-say-h>You need one more&nbsp;card.</h1>
+    <p data-say-p>Many mobile games give you one for watching a video&nbsp;ad.</p>
+    <p class="words__quiet js-only" data-say-q>Nothing you tap here is&nbsp;sent.</p>
+    <div class="words__acts">
+      <button class="btn btn--paper" type="button" data-again><span data-again-t>Play another round</span></button>
+      <span><a class="link" href="/" data-back>Back to Unroll</a><a class="link" href="/#access">Get early access</a></span>
+    </div>
+  </div>
+
+  <div class="pile" data-pile aria-hidden="true"></div>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="ui">
+        <section class="game" data-game aria-label="The card game">
+          <div class="need" aria-hidden="true"><b data-need-h>You need one more&nbsp;card.</b><p data-need-p>Many mobile games give you one for watching a video&nbsp;ad.</p></div>
+          <div class="board">
+            <ol class="cards" data-cards aria-label="Your cards">
+              <li class="card"><b>10</b><svg aria-hidden="true"><use href="#heart"/></svg><span class="visually-hidden">of hearts</span></li>
+              <li class="card card--dark"><b>9</b><svg aria-hidden="true"><use href="#spade"/></svg><span class="visually-hidden">of spades</span></li>
+              <li class="card"><b>8</b><svg aria-hidden="true"><use href="#heart"/></svg><span class="visually-hidden">of hearts</span></li>
+              <li class="card card--gap"><span class="visually-hidden">The 7 is missing</span></li>
+              <li class="card"><b>6</b><svg aria-hidden="true"><use href="#heart"/></svg><span class="visually-hidden">of hearts</span></li>
+              <li class="card card--dark"><b>5</b><svg aria-hidden="true"><use href="#spade"/></svg><span class="visually-hidden">of spades</span></li>
+            </ol>
+          </div>
+          <button class="get" type="button" data-get><b data-get-t>Get the 7</b><small data-get-s>Do a quick task&nbsp;instead</small></button>
+          <noscript><p class="noscript">Please turn on JavaScript to play.</p></noscript>
+          <div class="under"><p class="js-only">Nothing you tap here is&nbsp;sent.</p><a class="link" href="/" data-back>Back to Unroll</a></div>
+        </section>
+        <section class="task" data-task role="dialog" aria-modal="true" aria-label="A quick task in three parts" hidden>
+          <div class="task__bar">
+            <span class="mini" data-mini aria-hidden="true"><b></b><i><b></b></i></span>
+            <span class="task__n" data-n aria-hidden="true"></span>
+            <button class="task__x" type="button" data-close aria-label="Stop and go back to the cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+          </div>
+          <div class="task__qs" data-qs></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <img class="point" src="/assets/world/try-point.webp" width="1500" height="657" alt="">
+</main>
+<p class="visually-hidden" role="status" data-status></p>
+<script src="try.js"></script>
+</body>
+</html>

@@ -1,173 +1,260 @@
+// On every page: the menu of a phone, the contact window, and the Privacy and Terms window.
+
+/* ---------- menu ---------- */
 (() => {
-  const dlg = document.getElementById('inq-dialog');
-  const form = document.getElementById('inq-form');
-  if (!dlg || !form) return;
+  const button = document.querySelector('[data-menu]');
+  const bar = button?.closest('.top');
+  if (!bar) return;
 
-  const trackInput = form.querySelector('[data-inq-track-val]');
-  const companyLabel = form.querySelector('[data-inq-company-label]');
-  const companyInput = form.elements.company;
-  const detailsLabel = form.querySelector('[data-inq-details-label]');
-  const detailsInput = form.elements.details;
-  const submitBtn = form.querySelector('[data-inq-submit]');
-  const msg = form.querySelector('[data-inq-msg]');
+  const isOpen = () => bar.classList.contains('is-open');
+  const setOpen = (open) => {
+    bar.classList.toggle('is-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? 'Close' : 'Menu';
+  };
 
-  const copy = {
+  button.addEventListener('click', () => setOpen(!isOpen()));
+  bar.querySelector('.top__links').addEventListener('click', () => setOpen(false));
+  bar.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !bar.contains(e.relatedTarget)) setOpen(false);
+  });
+  matchMedia('(min-width: 60.01rem)').addEventListener('change', () => setOpen(false));
+  addEventListener('pointerdown', (e) => {
+    if (isOpen() && !bar.contains(e.target)) setOpen(false);
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !isOpen()) return;
+    setOpen(false);
+    button.focus();
+  });
+})();
+
+/* ---------- windows ---------- */
+const MAIL = '<a href="mailto:hello@unroll.cc">hello@unroll.cc</a>';
+
+function addWindow({ id, bar, body }) {
+  const win = document.createElement('dialog');
+  win.className = 'inq';
+  win.id = id;
+  win.dataset.theme = 'paper';
+  win.setAttribute('aria-labelledby', `${id}-h`);
+  win.innerHTML = `
+    <div class="inq__bar">
+      <h2 id="${id}-h">${bar}</h2>
+      <button class="inq__close" type="button">Close</button>
+    </div>
+    <div class="inq__body">
+      ${body}
+    </div>`;
+  document.body.append(win);
+
+  win.querySelector('.inq__close').addEventListener('click', () => win.close());
+  // A press on the dark area closes it. A text selection that only ends there does not.
+  let pressed;
+  win.addEventListener('pointerdown', (e) => (pressed = e.target));
+  win.addEventListener('click', (e) => {
+    if (e.target === win && pressed === win) win.close();
+  });
+  return win;
+}
+
+/* ---------- contact ---------- */
+(() => {
+  // What the form asks, by who is writing.
+  const TRACKS = {
     ai_lab: {
-      companyLabel: 'AI lab or company',
-      companyPh: 'Company or research team',
-      detailsLabel: 'What model are you training or evaluating?',
-      detailsPh: 'Share your modality (image, 3D, video, UI, voice), approximate volume, or timeline.',
+      button: 'AI company',
+      company: ['Company', 'Company or research team'],
+      details: ['What should people judge?', 'For example, which of two images follows the prompt better.'],
     },
     publisher: {
-      companyLabel: 'Game studio or ad network',
-      companyPh: 'Studio or network name',
-      detailsLabel: 'Tell us about your mobile game inventory',
-      detailsPh: 'Share approximate monthly rewarded impressions, mediation stack (MAX, AdMob, LevelPlay), or regions.',
+      button: 'Game or ad network',
+      company: ['Company', 'Game studio or ad network'],
+      details: ['Tell us about your game or network', 'For example, its name and where you show rewarded ads.'],
     },
     general: {
-      companyLabel: 'Organization (optional)',
-      companyPh: 'Company or fund',
-      detailsLabel: 'How can we help?',
-      detailsPh: 'Write a quick note and we will reply directly.',
+      button: 'Other',
+      company: ['Company (optional)', 'Company name'],
+      details: ['How can we help?', 'Write a short note.'],
     },
   };
 
-  function setTrack(t) {
-    const c = copy[t] || copy.ai_lab;
-    trackInput.value = t;
-    dlg.querySelectorAll('[data-inq-track]').forEach((b) => {
-      b.classList.toggle('is-on', b.dataset.inqTrack === t);
-    });
-    companyLabel.textContent = c.companyLabel;
-    companyInput.placeholder = c.companyPh;
-    detailsLabel.textContent = c.detailsLabel;
-    detailsInput.placeholder = c.detailsPh;
-  }
+  const win = addWindow({
+    id: 'contact',
+    bar: 'Write to the founders',
+    body: `
+      <p class="inq__h"></p>
+      <p class="inq__sub">Send a note below or email ${MAIL} directly.</p>
+      <div class="inq__tracks" role="group" aria-label="Inquiry type">
+        ${Object.entries(TRACKS)
+          .map(([track, { button }]) => `<button class="inq__track" type="button" data-track="${track}">${button}</button>`)
+          .join('')}
+      </div>
+      <form novalidate>
+        <div class="inq__hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="inq__row">
+          <div class="inq__field">
+            <label for="contact-name">Name</label>
+            <input id="contact-name" name="name" required autocomplete="name" placeholder="Your name">
+          </div>
+          <div class="inq__field">
+            <label for="contact-email">Work email</label>
+            <input id="contact-email" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+          </div>
+        </div>
+        <div class="inq__field">
+          <label for="contact-company"></label>
+          <input id="contact-company" name="company" autocomplete="organization">
+        </div>
+        <div class="inq__field">
+          <label for="contact-details"></label>
+          <textarea id="contact-details" name="details" required maxlength="2000"></textarea>
+        </div>
+        <button class="inq__submit" type="submit">Send message</button>
+        <div class="inq__msg" id="contact-msg" role="status"></div>
+      </form>`,
+  });
 
-  function openModal(track) {
-    setTrack(track || 'ai_lab');
-    msg.className = 'inq__msg';
-    msg.textContent = '';
-    if (typeof dlg.showModal === 'function') {
-      dlg.showModal();
-    } else {
-      dlg.setAttribute('open', '');
+  const form = win.querySelector('form');
+  const { name, email, company, details, website } = form.elements;
+  const submit = form.querySelector('.inq__submit');
+  const message = form.querySelector('.inq__msg');
+  const trackButtons = win.querySelectorAll('[data-track]');
+  let track;
+
+  function setTrack(next) {
+    track = next;
+    trackButtons.forEach((b) => {
+      b.classList.toggle('is-on', b.dataset.track === track);
+      b.setAttribute('aria-pressed', String(b.dataset.track === track));
+    });
+    for (const field of [company, details]) {
+      [field.labels[0].textContent, field.placeholder] = TRACKS[track][field.name];
     }
-    setTimeout(() => form.elements.name.focus(), 60);
   }
 
-  document.querySelectorAll('[data-open-inq]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-      e.preventDefault();
-      openModal(el.dataset.openInq);
+  function say(text, kind = '') {
+    message.className = `inq__msg ${kind}`;
+    message.textContent = text;
+    message.scrollIntoView({ block: 'nearest' });
+  }
+
+  function clearErrors() {
+    form.append(message);
+    message.className = 'inq__msg';
+    message.textContent = '';
+    form.querySelectorAll('[aria-invalid]').forEach((field) => {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
     });
-  });
+  }
 
-  dlg.querySelectorAll('[data-inq-track]').forEach((b) => {
-    b.addEventListener('click', () => setTrack(b.dataset.inqTrack));
-  });
+  function showError(field, text) {
+    field.closest('.inq__field').append(message);
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', message.id);
+    field.focus();
+    say(text, 'is-err');
+  }
 
-  dlg.querySelectorAll('[data-inq-close]').forEach((b) => {
-    b.addEventListener('click', () => dlg.close());
-  });
+  // The message box is as high as its text, also where the browser does not do this alone.
+  function fitDetails() {
+    if (CSS.supports('field-sizing', 'content')) return;
+    details.style.height = 'auto';
+    details.style.height = `${details.scrollHeight + 2}px`;
+  }
 
-  dlg.addEventListener('click', (e) => {
-    if (e.target === dlg) dlg.close();
-  });
-
-  form.addEventListener('submit', async (e) => {
+  async function send(e) {
     e.preventDefault();
-    msg.className = 'inq__msg';
-    msg.textContent = '';
+    clearErrors();
+    const note = { track };
+    for (const field of [name, email, company, details, website]) note[field.name] = field.value.trim();
 
-    const payload = {
-      track: trackInput.value,
-      name: form.elements.name.value.trim(),
-      email: form.elements.email.value.trim(),
-      company: form.elements.company.value.trim(),
-      details: form.elements.details.value.trim(),
-      website: form.elements.website.value.trim(),
-    };
+    if (note.name.length < 2) return showError(name, 'Please enter your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(note.email)) return showError(email, 'Please enter a valid email address.');
+    if (note.details.length < 6) return showError(details, 'Please add a short note.');
 
-    if (payload.name.length < 2) {
-      msg.className = 'inq__msg is-err';
-      msg.textContent = 'Please enter your name.';
-      form.elements.name.focus();
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)) {
-      msg.className = 'inq__msg is-err';
-      msg.textContent = 'Please enter a valid email address.';
-      form.elements.email.focus();
-      return;
-    }
-    if (payload.details.length < 6) {
-      msg.className = 'inq__msg is-err';
-      msg.textContent = 'Please add a short note about what you need.';
-      form.elements.details.focus();
-      return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending...';
-
+    submit.disabled = true;
+    submit.textContent = 'Sending...';
     try {
-      const res = await fetch('/api/inquiry', {
+      const response = await fetch('/api/inquiry', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(note),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || 'Could not send right now. Please email hello@unroll.cc.');
-      }
+      const answer = await response.json().catch(() => ({}));
+      if (!answer.ok) throw new Error(answer.error || 'Could not send right now. Please email hello@unroll.cc.');
       form.reset();
-      setTrack(payload.track);
-      msg.className = 'inq__msg is-ok';
-      msg.textContent = `Sent. We received your message and will reply to ${payload.email} from hello@unroll.cc.`;
-    } catch (err) {
-      msg.className = 'inq__msg is-err';
-      msg.textContent = err.message || 'Could not send right now. Please email hello@unroll.cc.';
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Send message';
+      say(`We got your message. We will reply to ${note.email}.`, 'is-ok');
+    } catch (error) {
+      const offline = error instanceof TypeError;
+      say(offline ? 'Could not send. Check your connection, or email hello@unroll.cc.' : error.message, 'is-err');
     }
+    submit.disabled = false;
+    submit.textContent = 'Send message';
+    submit.focus({ preventScroll: true });
+  }
+
+  details.addEventListener('input', fitDetails);
+  form.addEventListener('submit', send);
+  trackButtons.forEach((b) => b.addEventListener('click', () => setTrack(b.dataset.track)));
+  document.querySelectorAll('[data-open-inq]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      setTrack(link.dataset.openInq);
+      win.querySelector('.inq__h').textContent = link.dataset.title ?? 'Work with Unroll.';
+      clearErrors();
+      win.showModal();
+      fitDetails();
+      name.focus();
+    });
+  });
+})();
+
+/* ---------- Privacy and Terms ---------- */
+(() => {
+  const TEXTS = {
+    privacy: {
+      title: 'Privacy',
+      paragraphs: [
+        `When you contact us through unroll.cc or email ${MAIL}, we store your name, work email, company and message so our team can reply. We also store your country and browser type, and keep your IP address for 10 minutes to limit repeated messages. We do not sell contact details or add you to mailing lists.`,
+        'Our tasks in games are only for adults. Each player has a random ID instead of a name.',
+        `To have your data deleted, write to ${MAIL}.`,
+      ],
+    },
+    terms: {
+      title: 'Terms',
+      paragraphs: [
+        'Our Python SDK is open source under the MIT License. Paid runs, tasks in games and use of our hosted API are covered by a separate agreement with each company.',
+        `Anything you send for people to judge must be legal and must follow the app store content rules. For questions about these terms, write to ${MAIL}.`,
+      ],
+    },
+  };
+
+  const win = addWindow({ id: 'legal', bar: '', body: '' });
+  const inAddress = () => TEXTS[location.hash.slice(1)];
+
+  function open({ title, paragraphs }) {
+    win.querySelector('h2').textContent = title;
+    win.querySelector('.inq__body').innerHTML = paragraphs.map((p) => `<p class="inq__sub">${p}</p>`).join('');
+    if (!win.open) win.showModal();
+  }
+
+  document.querySelectorAll('[data-open-legal]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      open(TEXTS[link.dataset.openLegal]);
+    });
   });
 
-  // Legal modal (Privacy & Terms)
-  const legalDlg = document.getElementById('legal-dialog');
-  if (legalDlg) {
-    const legalTitle = legalDlg.querySelector('#legal-h');
-    const legalK = legalDlg.querySelector('[data-legal-k]');
-    const legalBody = legalDlg.querySelector('[data-legal-body]');
-    const legalCopy = {
-      privacy: {
-        k: 'Privacy policy',
-        title: 'Privacy',
-        html: '<p class="inq__sub">When you contact us through unroll.cc or email <a href="mailto:hello@unroll.cc">hello@unroll.cc</a>, we store your name, work email, company, and message solely so our team can reply. We do not sell contact details or add you to mailing lists.</p><p class="inq__sub">Inside mobile game preference tasks, players are represented by internal identifiers rather than personal names, and tasks run strictly inside general-audience games excluding children.</p><p class="inq__sub">To request deletion of any inquiry data, write to <a href="mailto:hello@unroll.cc">hello@unroll.cc</a>.</p>',
-      },
-      terms: {
-        k: 'Service terms',
-        title: 'Terms',
-        html: '<p class="inq__sub">Access to Unroll’s live human feedback API, SDK, custom task design, and mobile game publisher integrations is governed by individual service agreements between Unroll and each partner.</p><p class="inq__sub">Submitted evaluation pairs must comply with applicable law and mobile app store content guidelines. For full enterprise terms or security documentation, email <a href="mailto:hello@unroll.cc">hello@unroll.cc</a>.</p>',
-      },
-    };
-    document.querySelectorAll('[data-open-legal]').forEach((el) => {
-      el.addEventListener('click', (e) => {
-        e.preventDefault();
-        const item = legalCopy[el.dataset.openLegal] || legalCopy.privacy;
-        legalK.textContent = item.k;
-        legalTitle.textContent = item.title;
-        legalBody.innerHTML = item.html;
-        if (typeof legalDlg.showModal === 'function') legalDlg.showModal();
-        else legalDlg.setAttribute('open', '');
-      });
-    });
-    legalDlg.querySelectorAll('[data-legal-close]').forEach((b) => {
-      b.addEventListener('click', () => legalDlg.close());
-    });
-    legalDlg.addEventListener('click', (e) => {
-      if (e.target === legalDlg) legalDlg.close();
-    });
+  // An address that ends in #privacy or #terms opens the window. Closing it cleans the address.
+  function followAddress() {
+    if (inAddress()) open(inAddress());
+    else win.close();
   }
+  addEventListener('hashchange', followAddress);
+  followAddress();
+  win.addEventListener('close', () => {
+    if (inAddress()) history.replaceState(history.state, '', location.pathname + location.search);
+  });
 })();

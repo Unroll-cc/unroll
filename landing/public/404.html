@@ -8,27 +8,49 @@
 <meta name="theme-color" content="#F2F2EE">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/inquiry.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="stylesheet" href="/pages.css">
 </head>
-<body>
+<body class="docs-page">
+<a class="skip" href="#main">Skip to content</a>
+
 <header class="top" data-top>
   <div class="frame top__row">
     <a class="logo" href="/" aria-label="Unroll, home">
       <svg viewBox="-8.2 -35.2 234 83.5" aria-hidden="true"><path d="M0 0V25A15 15 0 0 0 30 25M30 0V40M53.5 40V0M53.5 15A15 15 0 0 1 83.5 15V40M107 0V40M107 13A13 13 0 0 1 124.5 .8M173.9 18.7A20 20 0 1 1 155.3 .1M195.5 -27V40M217.5 -27V40"/><circle cx="168.14" cy="5.86" r="6.04"/></svg>
     </a>
+    <nav class="top__nav" aria-label="Page">
+      <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu>Menu</button>
+      <div class="top__links" id="menu">
+        <a class="top__link" href="/#how">How it works</a>
+        <a class="top__link" href="/#ai">AI companies</a>
+        <a class="top__link" href="/studios/">Games and ad networks</a>
+        <a class="top__link" href="/team/">Team</a>
+        <a class="top__link" href="/docs/">Docs</a>
+      </div>
+      <a class="top__cta" href="mailto:hello@unroll.cc" data-open-inq="general"><span class="top__cta-long">Talk to us</span><span class="top__cta-short">Talk to us</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
+    </nav>
   </div>
 </header>
-<main id="main">
-  <section class="hero" aria-labelledby="nf-h">
-    <div class="frame">
-      <div class="hero__head grid">
-        <h1 id="nf-h">Page not found.</h1>
-        <div class="hero__say">
-          <p class="lead">This address does not exist or has moved.</p>
-          <div class="hero__acts"><a class="link" href="/">Go to the homepage</a></div>
-        </div>
-      </div>
-    </div>
-  </section>
+
+<main class="docs-band" id="main">
+  <div class="frame pg">
+    <h1>Page not found</h1>
+    <p class="lead">This address does not exist or has moved.</p>
+    <p class="pg-acts"><a class="link" href="/">Go to the homepage</a></p>
+  </div>
 </main>
+
+<footer class="foot" data-theme="deep" aria-labelledby="foot-h">
+  <h2 class="visually-hidden" id="foot-h">Unroll</h2>
+  <div class="frame">
+    <div class="foot__base">
+      <p class="foot__legal"><span>© 2026 Unroll</span><a href="/">Home</a><a href="/studios/">Games and ad networks</a><a href="/guides/">Guides</a><a href="/docs/">Docs</a><a href="/team/">Team</a><a href="mailto:hello@unroll.cc">hello@unroll.cc</a><a href="#privacy" data-open-legal="privacy">Privacy</a><a href="#terms" data-open-legal="terms">Terms</a></p>
+    </div>
+  </div>
+</footer>
+
+<script src="/inquiry.js"></script>
 </body>
 </html>

@@ -1,0 +1,1124 @@
+/* What a player sees. Paper while the game waits, blue ink from the card to the edges of the page when it is won. */
+html,
+body {
+  height: 100%;
+}
+html {
+  overscroll-behavior: none;
+}
+body {
+  --blue: #3348ff;
+  --deep: #0b1879;
+  --paper: #f2f2ee;
+  --ink: #0d0f14;
+  --lilac: #8c99ff;
+  --out: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --side: max(var(--frame-gap) + var(--gutter), (100vw - var(--container)) / 2 + var(--gutter));
+  --sh: min(100dvh - 6.5rem, 72rem);
+  --sw: calc(var(--sh) * 0.456);
+  --cx: 60vw;
+  --free: calc(100vw - var(--cx) - var(--sw) * 0.557);
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.flood {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--blue);
+  visibility: hidden;
+  overflow: hidden;
+}
+/* the missing card, as large as the page: an open line that fills up with every answer, deep blue when it is won */
+.big {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.16s linear;
+}
+[data-state="task"] .big,
+[data-state="land"] .big,
+[data-state="won"] .big {
+  opacity: 1;
+  transition: opacity 0.3s 0.12s linear;
+}
+.big svg,
+.flood svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.big,
+.flood {
+  --em: min(118vh, var(--free) * 1.24 / var(--gw));
+  --y: calc(100vh + var(--em) * 0.035);
+  --t: calc(var(--y) - var(--em) * 0.77);
+}
+.big text,
+.flood text {
+  font: 400 var(--em)/1 var(--font-display);
+  transform: translate(
+    max(100vw - var(--free) + 0.25rem - var(--em) * var(--gl), 103vw - var(--em) * var(--gw)),
+    var(--y)
+  );
+  fill: var(--deep);
+}
+.big .big__line text {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 6;
+}
+.big .big__ink text {
+  fill: var(--blue);
+}
+.big__ink {
+  clip-path: inset(calc(var(--t) + (100% - var(--t)) * (1 - var(--p, 0))) 0 0 0);
+  transition: clip-path 0.5s var(--out);
+}
+.big__line {
+  clip-path: inset(0 0 calc((100% - var(--t)) * var(--p, 0)) 0);
+  transition: clip-path 0.5s var(--out);
+}
+.bar {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 72px;
+  padding-inline: var(--side);
+  --pr: clamp(0.875rem, var(--free) - 18rem, var(--side));
+  padding-right: var(--pr);
+}
+.bar .logo path,
+.bar .logo circle {
+  transition:
+    stroke 0.15s 0.16s,
+    fill 0.15s 0.16s;
+}
+.bar .link,
+.words {
+  transition: color 0.15s 0.16s;
+}
+/* both links fit between the phone and the edge, side by side or, in a narrow window, one under the other */
+.bar__links {
+  align-self: flex-start;
+  display: flex;
+  flex-flow: row-reverse wrap;
+  column-gap: 1.5rem;
+  max-width: calc(var(--free) - var(--pr) - 1.25rem);
+  padding-top: 14px;
+}
+.bar .link--talk {
+  visibility: hidden;
+}
+[data-state="won"] .bar .link--talk {
+  visibility: visible;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+}
+/* the words */
+.words {
+  position: absolute;
+  z-index: 3;
+  left: var(--side);
+  top: clamp(76px, 11.5svh, 128px);
+  width: min(38vw, 40rem, var(--cx) - var(--sw) / 2 - var(--side) - 4.75rem);
+  container-type: inline-size;
+}
+.words h1 {
+  max-width: none;
+  font-size: min(clamp(2.5rem, 4.45vw, 4.75rem), 12.4cqw);
+  line-height: 1.04;
+  text-wrap: balance;
+  outline: none;
+}
+.words p {
+  margin: 1.125rem 0 0;
+  max-width: 30ch;
+  font-size: clamp(1.125rem, 1.5vw, 1.4375rem);
+  line-height: 1.42;
+  text-wrap: balance;
+}
+.words .words__quiet {
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  color: var(--color-muted);
+}
+.words__quiet:empty {
+  display: none;
+}
+.words__acts {
+  display: none;
+}
+.words__acts .btn {
+  min-height: 52px;
+  padding: 0 1.5rem;
+}
+.words__acts span {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(1.1rem, 5vw, 1.75rem);
+}
+/* the answers, as sheets of paper */
+.pile {
+  position: absolute;
+  z-index: 4;
+  left: var(--side);
+  width: min(38vw, 38rem, var(--cx) - var(--sw) / 2 - var(--side) - 4rem);
+  top: 49svh;
+  bottom: 3rem;
+  pointer-events: none;
+}
+.leaf.leaf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  border: 3px solid var(--blue);
+  border-radius: 0 !important;
+  background: #fff;
+  background-clip: padding-box;
+  color: var(--blue);
+}
+.leaf:has(.bill--loud) {
+  border: 6px solid var(--paper);
+}
+/* the phone, drawn with the same lines as the one in the film */
+.phone {
+  position: absolute;
+  z-index: 2;
+  left: var(--cx);
+  top: 50%;
+  width: var(--sw);
+  height: var(--sh);
+  transform: translate(-50%, -50%);
+  font-size: calc(var(--sw) / 20);
+}
+.phone::before,
+.phone::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  box-sizing: border-box;
+  border: 1.5px solid var(--blue);
+  background: var(--paper);
+}
+.phone::before {
+  left: -1.36em;
+  top: 6.2em;
+  width: 0.6em;
+  height: 1.9em;
+  border-radius: 0.2em;
+  box-shadow:
+    0 3.3em 0 -1.5px var(--paper),
+    0 3.3em 0 0 var(--blue);
+}
+.phone::after {
+  right: -1.36em;
+  top: 9.4em;
+  width: 0.6em;
+  height: 4.6em;
+  border-radius: 0.2em;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  border-radius: 2.35em;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 0.1em #1f2cc4,
+    0 0 0 0.46em var(--blue),
+    0 0 0 0.5em var(--lilac),
+    0 0 0 0.78em var(--blue),
+    0 0 0 0.84em #1f2cc4,
+    0 0 0 1.04em var(--paper),
+    0 0 0 1.14em var(--blue);
+}
+.ui {
+  position: absolute;
+  inset: 0;
+  font-size: max(13.5px, min(5cqw, 2.35cqh));
+  line-height: 1.2;
+}
+/* the card game */
+.game {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 2.3em 1.35em 1.5em;
+}
+.board {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+}
+.cards {
+  --cw: min((100cqw - 0.75em) / 2, (100cqh - 1.5em) / 3.69);
+  display: grid;
+  grid-template-columns: repeat(2, var(--cw));
+  justify-content: center;
+  gap: 0.75em;
+}
+.card {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.23);
+  border: max(1.5px, 0.1em) solid var(--blue);
+  border-radius: calc(var(--cw) * 0.095);
+  background: #fff;
+  color: var(--blue);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.card b {
+  position: absolute;
+  left: 0.27em;
+  top: 0.13em;
+  font: 400 calc(var(--cw) * 0.327)/1 var(--font-display);
+}
+.card svg {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 46%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  fill: currentColor;
+}
+.card--dark {
+  color: var(--deep);
+}
+.card--gap {
+  border-style: dashed;
+  background: none;
+}
+.card--new {
+  background: var(--blue);
+  color: var(--paper);
+}
+.get {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-height: 4.5em;
+  padding: 0.7em 0.5em 0.75em;
+  border: 0;
+  border-radius: 0.6em;
+  background: var(--blue);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: 1em;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+/* the next round waits until the card has landed */
+[data-state="land"] .get {
+  opacity: 0;
+}
+.get b {
+  display: block;
+  font-size: 1.35em;
+  font-weight: 600;
+}
+.get small {
+  display: block;
+  margin-top: 0.12em;
+  font-size: max(0.97em, 14px);
+  font-weight: 500;
+}
+.get small:empty {
+  display: none;
+}
+@media (hover: hover) {
+  .get:hover {
+    background: var(--ink-blue-press);
+  }
+  .task__x:hover {
+    color: var(--blue);
+  }
+}
+.get:active {
+  background: var(--deep);
+}
+.under,
+.need {
+  display: none;
+}
+.noscript {
+  margin: 1em 0 0;
+  font-size: max(1em, 15px);
+  text-align: center;
+}
+.fly {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 0;
+  margin: 0;
+  transform-origin: 0 0;
+  border-color: #fff;
+}
+.burst {
+  position: absolute;
+  z-index: 4;
+  overflow: visible;
+  pointer-events: none;
+}
+.burst path {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+/* the task */
+.task {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  font-family: var(--font-body);
+}
+.task__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 1.35em 1em 0 1.35em;
+}
+.mini {
+  position: relative;
+  flex: none;
+  width: 1.95em;
+  height: 2.4em;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--blue);
+  border-radius: 0.3em;
+  color: var(--blue);
+}
+.mini b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 1.5em/1 var(--font-display);
+}
+.mini i {
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 0.3em;
+  background: var(--blue);
+  color: var(--paper);
+  font-style: normal;
+  clip-path: inset(calc(100% - var(--p, 0) * 100%) 0 0 0);
+  transition: clip-path 0.22s var(--out);
+}
+.task__n {
+  font-size: max(1.08em, 15px);
+  font-weight: 600;
+}
+.task__x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: max(44px, 2.6em);
+  height: max(44px, 2.6em);
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.task__x svg {
+  width: 1.5em;
+  height: 1.5em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+}
+.task__qs {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.q {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.8em 1.35em 1.5em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+}
+.q h2 {
+  flex: none;
+  max-width: none;
+  margin: 0 0 0.36em;
+  font: 400 max(2.3em, 26px)/1.06 var(--font-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  outline: none;
+}
+.q__msg {
+  flex: none;
+  align-self: flex-end;
+  max-width: 100%;
+  margin: 0.1em 0 1em;
+  padding: 0.72em 0.95em 0.78em;
+  border-radius: 1.1em 1.1em 0.2em 1.1em;
+  background: var(--deep);
+  color: var(--paper);
+  font-size: max(1em, 15px);
+  line-height: 1.36;
+}
+.q__two {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 0.85em;
+}
+.ans {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: max(1.5px, 0.1em) solid var(--blue);
+  border-radius: 0.8em;
+  overflow: hidden;
+  background: #fff;
+  color: var(--blue);
+  font: 400 1em/1.2 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.12s;
+}
+.ans img {
+  position: absolute;
+  left: 7%;
+  top: 7%;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+/* the hand comes in from the left edge and is as large as the card allows */
+.ans p {
+  margin: 0;
+  max-width: none;
+  padding: 0.9em 1.05em;
+  font-size: max(1.2em, 16px);
+  line-height: 1.4;
+  color: var(--ink);
+}
+.ans--big p {
+  padding: 0.7em 0.84em;
+  font-size: max(1.3em, 17px);
+}
+.ans--big span {
+  display: block;
+  text-wrap: balance;
+}
+.ans--text {
+  display: grid;
+  align-items: center;
+  min-height: max-content;
+}
+.ans svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  --ball: #fff;
+}
+.ans:active svg,
+.ans.is-on svg {
+  --ball: var(--blue);
+}
+.ans--drag {
+  --drag: 0;
+  grid-column: 1 / -1;
+  min-height: 12em;
+  cursor: default;
+}
+.ans.ans--drag:active,
+.ans.ans--drag.is-on {
+  background: #fff;
+}
+.dragp .drag .drag__hat {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dragp .drag .drag__hat.is-held {
+  cursor: grabbing;
+  rotate: 0deg;
+}
+.dragp .drag .drag__hat::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+}
+.drag__hat:focus-visible {
+  outline: 3px solid var(--deep);
+  outline-offset: 4px;
+}
+.ans.ans--drag .drag img {
+  filter: none;
+}
+.is-done .drag__way,
+.leaf .drag__way {
+  display: none;
+}
+@media (hover: hover) {
+  button.ans:hover::after,
+  button.ans:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: max(1.5px, 0.1em) solid var(--blue);
+    border-radius: 0.7em;
+  }
+}
+/* an answer: the ink fills the card at once */
+.ans:active,
+.ans.is-on {
+  background: var(--blue);
+  color: #fff;
+}
+.ans:active p,
+.ans.is-on p {
+  color: #fff;
+}
+.ans:active img,
+.ans.is-on img {
+  filter: brightness(0) invert(1);
+}
+.is-done .ans:not(.is-on) {
+  opacity: 0.28;
+}
+.is-done .ans {
+  pointer-events: none;
+}
+.ui :focus-visible {
+  outline: 3px solid var(--deep);
+  outline-offset: 3px;
+}
+.ui h2:focus-visible {
+  outline: none;
+}
+/* two posters */
+.bill {
+  position: absolute;
+  inset: 0;
+}
+.bill b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.bill span {
+  display: block;
+  font-size: max(1.02em, 14px);
+  font-weight: 500;
+  line-height: 1.32;
+}
+.bill--calm {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.1em 1.2em 1.15em;
+}
+.bill--calm b {
+  margin-bottom: 0.16em;
+  font-size: 2.75em;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.ans .bill--calm img {
+  left: 40%;
+  top: 6%;
+  width: 57%;
+  height: 82%;
+  object-position: 100% 0;
+}
+.bill--loud {
+  display: grid;
+  align-content: center;
+  text-align: center;
+  background: var(--deep);
+  color: var(--paper);
+}
+.bill--loud svg {
+  fill: var(--blue);
+}
+.bill--loud > div {
+  position: relative;
+  padding: 0.5em 0 0.95em;
+  border-block: 0.22em solid var(--paper);
+  background: var(--deep);
+}
+.bill--loud b {
+  margin-bottom: 0.1em;
+  font-size: 5.1em;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+.ans:active .bill--loud,
+.is-on .bill--loud,
+.ans:active .bill--loud > div,
+.is-on .bill--loud > div {
+  background: var(--blue);
+}
+.ans:active .bill--loud svg,
+.is-on .bill--loud svg {
+  fill: var(--deep);
+}
+/* two tickets */
+.ans--tic {
+  --r: 0.8em;
+  overflow: visible;
+}
+.tic {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.ans--tic::before,
+.ans--tic > .tic::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  margin-top: calc(var(--r) * -1);
+  box-sizing: border-box;
+  border: max(1.5px, 0.1em) solid var(--blue);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.ans--tic::before {
+  left: calc(var(--r) * -1 - 1px);
+  clip-path: inset(-1px -1px -1px calc(var(--r) - 1.5px));
+}
+.ans--tic > .tic::before {
+  right: calc(var(--r) * -1 - 1px);
+  clip-path: inset(-1px calc(var(--r) - 1.5px) -1px -1px);
+}
+.leaf.ans--tic {
+  overflow: hidden;
+}
+.leaf.ans--tic::before,
+.leaf.ans--tic > .tic::before {
+  display: none;
+}
+.tic--good {
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.4em 1.9em;
+}
+.tic--good b {
+  font: 400 4.6em/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.tic--good strong {
+  margin-top: 0.1em;
+  font-size: 1.2em;
+  font-weight: 600;
+}
+.tic--good span {
+  display: flex;
+  gap: 1.6em;
+  margin-top: 0.8em;
+  padding-top: 0.7em;
+  border-top: 1.5px dashed currentColor;
+  font-size: 1.05em;
+  font-weight: 500;
+}
+.tic--bad {
+  align-items: center;
+  padding: 0.4em 1.6em;
+  font-size: max(1.06em, 14px);
+  line-height: 1.3;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+/* won: the page is as blue as the card */
+[data-state="won"] .bar .logo path {
+  stroke: var(--paper);
+}
+[data-state="won"] .bar .logo circle {
+  fill: var(--paper);
+}
+[data-state="won"] .bar .link,
+[data-state="won"] .words {
+  color: var(--paper);
+}
+[data-state="won"] .bar .link,
+[data-state="won"] .words .link {
+  color: var(--paper);
+  text-decoration-color: var(--lilac);
+}
+[data-state="won"] {
+  --color-focus: #f2f2ee;
+}
+[data-state="won"] .phone::before,
+[data-state="won"] .phone::after {
+  border-color: var(--deep);
+}
+/* without a script there is no button to tap */
+html:not(.js) .get,
+html:not(.js) .point,
+html:not(.js) .js-only {
+  display: none;
+}
+/* the hand that points at the button */
+.point {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--cx) + var(--sw) * 0.36);
+  top: calc(50% + var(--sh) / 2 - var(--sw) * 0.1875);
+  width: calc(100vw - var(--cx) - var(--sw) * 0.36 + 2vw);
+  min-width: 26rem;
+  max-width: none;
+  height: auto;
+  transform-origin: 0 7.7%;
+  transform: translate(0, -7.7%) rotate(-13deg);
+  pointer-events: none;
+  transition:
+    transform 0.42s var(--out),
+    visibility 0s;
+}
+body:not([data-state="game"]) .point,
+.js body:not(.is-in) .point {
+  transform: translate(100%, -40%) rotate(-13deg);
+  visibility: hidden;
+  transition:
+    transform 0.3s cubic-bezier(0.5, 0, 0.9, 0.4),
+    visibility 0s 0.3s;
+}
+/* upright tablets: words above, below them the phone and room for the hand and the sheets */
+@media (max-aspect-ratio: 1/1) and (min-width: 43.76rem) {
+  body {
+    --sh: min(100dvh - 22.5rem, 118vw);
+    --cx: calc(var(--side) + var(--sw) * 0.557);
+  }
+  .phone {
+    top: auto;
+    bottom: 2.75rem;
+    transform: translateX(-50%);
+  }
+  .bar {
+    --pr: var(--side);
+  }
+  .bar__links {
+    max-width: none;
+  }
+  .words {
+    width: auto;
+    right: var(--side);
+    top: 104px;
+  }
+  .words h1 {
+    font-size: clamp(2.5rem, 6.9vw, 4.5rem);
+  }
+  .words p {
+    margin-top: 0.625rem;
+    max-width: 60ch;
+  }
+  .words .words__quiet {
+    margin-top: 0.25rem;
+  }
+  .point {
+    top: calc(100% - 2.75rem - var(--sw) * 0.1875);
+  }
+  .flood svg {
+    display: none;
+  }
+  .pile {
+    left: calc(var(--cx) + var(--sw) * 0.557 + 0.5rem);
+    width: auto;
+    right: 0.5rem;
+    top: auto;
+    bottom: 2.25rem;
+    height: calc(var(--sh) + 1rem);
+  }
+}
+/* a real phone, or a small window: the game is the screen */
+@media (max-width: 43.75rem), (max-height: 38rem) {
+  .bar,
+  .point,
+  .big {
+    display: none;
+  }
+  body {
+    --sw: 100vw;
+    --sh: 100dvh;
+    --cx: 50vw;
+    --free: 100vw;
+  }
+  .phone {
+    left: 0;
+    top: 0;
+    transform: none;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+  }
+  .phone::before,
+  .phone::after {
+    display: none;
+  }
+  .screen {
+    border-radius: 0;
+    box-shadow: none;
+    top: env(safe-area-inset-top);
+    bottom: env(safe-area-inset-bottom);
+    left: env(safe-area-inset-left);
+    right: env(safe-area-inset-right);
+  }
+  .game {
+    padding: clamp(16px, 4cqh, 40px) 1.25em 0.4em;
+  }
+  .need {
+    display: block;
+    flex: none;
+  }
+  .need b {
+    display: block;
+    font: 400 clamp(2.125rem, min(12.2cqw, 6.6cqh), 4rem)/1.04 var(--font-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+  .need p {
+    margin: 0.7rem 0 0;
+    font-size: clamp(1.0625rem, 4.7cqw, 1.3125rem);
+    line-height: 1.38;
+    text-wrap: balance;
+  }
+  .board {
+    margin-top: clamp(14px, 3.4cqh, 32px);
+  }
+  .cards {
+    --cw: min((100cqw - 1.4em) / 3, (100cqh - 0.7em) / 2 / 1.23);
+    height: 100%;
+    grid-template-columns: repeat(3, var(--cw));
+    gap: 0.7em;
+    align-content: center;
+  }
+  .card {
+    height: min(var(--cw) * 1.45, (100cqh - 0.7em) / 2);
+  }
+  .get {
+    margin-top: 1em;
+    min-height: max(4.1em, 60px);
+  }
+  [data-state="land"] :is(.get, .under),
+  [data-state="won"] :is(.get, .under) {
+    visibility: hidden;
+  }
+  .under {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 1em;
+    min-height: 48px;
+    font-size: clamp(13px, 3.75vw, 15px);
+  }
+  .under p {
+    margin: 0;
+  }
+  .under .link {
+    font-size: inherit;
+  }
+  .task__bar {
+    padding: 0.5em 0.7em 0 1.25em;
+  }
+  .q {
+    padding: 0.5em 1.25em 1.1em;
+  }
+  .flood {
+    z-index: 3;
+  }
+  .flood svg {
+    display: none;
+  }
+  .words {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  [data-state="won"] .words {
+    z-index: 5;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    --edge: calc(1.25 * max(13.5px, min(5vw, 2.35dvh))); /* the words lie where the words of the game lay */
+    left: var(--edge);
+    right: var(--edge);
+    top: calc(env(safe-area-inset-top) + clamp(16px, 4dvh, 40px));
+    width: auto;
+  }
+  .words h1 {
+    font-size: clamp(2.125rem, min(12.2vw, 6.6dvh), 4rem);
+  }
+  .words p {
+    margin-top: 0.75rem;
+    font-size: 1.1875rem;
+    max-width: 34ch;
+  }
+  .words .words__quiet {
+    display: none;
+  }
+  [data-state="won"] .words__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem clamp(0.8rem, 5vw, 1.75rem);
+    margin-top: 1.375rem;
+  }
+  .words__acts .btn {
+    padding: 0 clamp(1rem, 4.6vw, 1.5rem);
+  }
+  .pile {
+    display: none;
+  }
+  [data-state="won"] .pile {
+    display: block;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    width: auto;
+    top: 20rem;
+    bottom: 0.75rem;
+  }
+}
+/* wide and low: cards in one row, answers side by side */
+@media (max-height: 38rem) and (min-aspect-ratio: 1/1) {
+  .ui {
+    font-size: clamp(13.5px, 4.2cqh, 19px);
+  }
+  .need {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 1.1rem;
+  }
+  .need b {
+    font-size: clamp(1.5rem, 7.4cqh, 2.5rem);
+  }
+  .need p {
+    margin: 0;
+    font-size: clamp(0.9375rem, 4.1cqh, 1.25rem);
+  }
+  .cards {
+    --cw: min((100cqw - 3.75em) / 6, 100cqh / 1.23);
+    grid-template-columns: repeat(6, var(--cw));
+    gap: 0.75em;
+  }
+  .card {
+    height: calc(var(--cw) * 1.23);
+  }
+  .q__two {
+    grid-auto-rows: auto;
+    grid-template-columns: 1fr 1fr;
+  }
+  .q h2 {
+    font-size: max(1.9em, 24px);
+  }
+  .game,
+  .task__bar,
+  .q {
+    padding-inline: 2em;
+  }
+  [data-state="won"] .words {
+    width: min(42vw, 27rem);
+    right: auto;
+    left: 2em;
+  }
+  [data-state="won"] .pile {
+    left: 50vw;
+    top: 0;
+    bottom: 0;
+  }
+  .words h1 {
+    font-size: clamp(2.25rem, 5.4vw, 4rem);
+  }
+}
+/* a low window on a PC: the phone is small, so its words are too */
+@media (min-width: 43.76rem) and (min-height: 38.01rem) and (max-height: 47rem) {
+  body {
+    --sh: calc(100dvh - 4rem);
+  }
+  .ui {
+    font-size: max(12px, min(5cqw, 2.35cqh));
+  }
+  .q {
+    padding-bottom: 1.1em;
+  }
+  .q h2 {
+    font-size: 2.3em;
+  }
+  .q__msg {
+    font-size: max(1em, 13px);
+    margin-bottom: 0.7em;
+  }
+  .ans p {
+    font-size: max(1.2em, 14px);
+  }
+  .ans--big p {
+    font-size: max(1.3em, 15px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .point,
+  .get,
+  .big,
+  .big svg,
+  .mini i,
+  .card,
+  .ans,
+  .words,
+  .bar :is(.link, .logo path, .logo circle),
+  body:not([data-state="game"]) .point,
+  .js body:not(.is-in) .point {
+    transition: none !important;
+  }
+}

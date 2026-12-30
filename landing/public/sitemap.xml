@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://unroll.cc/</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://unroll.cc/studios/</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://unroll.cc/guides/</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://unroll.cc/guides/labeling-task-instead-of-rewarded-ad/</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://unroll.cc/guides/rewarded-video-alternatives/</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://unroll.cc/guides/rewarded-ad-no-fill/</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://unroll.cc/docs/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://unroll.cc/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://unroll.cc/studios/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://unroll.cc/team/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://unroll.cc/guides/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://unroll.cc/guides/labeling-task-instead-of-rewarded-ad/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://unroll.cc/guides/rewarded-video-alternatives/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://unroll.cc/guides/rewarded-ad-no-fill/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://unroll.cc/docs/</loc><lastmod>2026-12-30</lastmod></url>
 </urlset>
