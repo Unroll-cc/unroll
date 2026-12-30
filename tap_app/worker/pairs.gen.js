@@ -1,4 +1,4 @@
-// The pair set of this build, generated from the HackDays pair list (the generator is not in this repository).
+// The pair set of this build, generated from a pair list (the generator is not in this repository).
 // PAIRS_VERSION must match "pairs" in public/js/config.js; the images are public/assets/pairs/<pair id>{a,b}.jpg.
 // [pair id, null for a pair of two pictures | 0 or 1: the side of the picture in a hidden check]
 export const PAIRS_VERSION = "daa84f7878";

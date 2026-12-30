@@ -1,6 +1,6 @@
 # Tap app
 
-The demo we showed at HackDays 2026: a local build of the phone voting app. Voters see two pictures and tap the one
+A local build of the phone voting app. Voters see two pictures and tap the one
 they prefer. The [hosted demo](https://tap.unroll-pitch.workers.dev) also has illustrations and rotating 3D objects.
 The result screen shows how long your round took. Votes there count toward the demo.
 
