@@ -218,7 +218,7 @@ function addWindow({ id, bar, body }) {
       title: 'Privacy',
       paragraphs: [
         `When you contact us through unroll.cc or email ${MAIL}, we store your name, work email, company and message so our team can reply. We also store your country and browser type, and keep your IP address for 10 minutes to limit repeated messages. We do not sell contact details or add you to mailing lists.`,
-        'Our tasks in games are only for adults. Each player has a random ID instead of a name.',
+        'Our tasks in games are only for adults. With each answer we keep a random ID instead of a name, the time, and how long it took. Files and answers of a job are deleted after 7 days at most.',
         `To have your data deleted, write to ${MAIL}.`,
       ],
     },
